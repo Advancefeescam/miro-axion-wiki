@@ -66,6 +66,111 @@ export interface ConnectedDeviceInfo {
   maxDownloadSize: number;
 }
 
+export interface FlashCheckpoint {
+  version: 1;
+  serialno: string;
+  fileName: string;
+  fileSizeBytes: number;
+  slot: string;
+  updatedAt: number;
+  bootloaderDone: string[];
+  superWiped: boolean;
+  dynamicDone: string[];
+}
+
+const CHECKPOINT_STORAGE_KEY = "axion_miro_webusb_checkpoint_v1";
+const CHECKPOINT_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+
+export function loadFlashCheckpoint(): FlashCheckpoint | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(CHECKPOINT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<FlashCheckpoint>;
+    if (
+      parsed.version !== 1 ||
+      typeof parsed.serialno !== "string" ||
+      typeof parsed.fileName !== "string" ||
+      typeof parsed.fileSizeBytes !== "number" ||
+      typeof parsed.slot !== "string" ||
+      typeof parsed.updatedAt !== "number" ||
+      !Array.isArray(parsed.bootloaderDone) ||
+      !Array.isArray(parsed.dynamicDone)
+    ) {
+      return null;
+    }
+    if (Date.now() - parsed.updatedAt > CHECKPOINT_TTL_MS) {
+      window.localStorage.removeItem(CHECKPOINT_STORAGE_KEY);
+      return null;
+    }
+    return {
+      version: 1,
+      serialno: parsed.serialno,
+      fileName: parsed.fileName,
+      fileSizeBytes: parsed.fileSizeBytes,
+      slot: parsed.slot,
+      updatedAt: parsed.updatedAt,
+      bootloaderDone: parsed.bootloaderDone.filter((x): x is string => typeof x === "string"),
+      superWiped: Boolean(parsed.superWiped),
+      dynamicDone: parsed.dynamicDone.filter((x): x is string => typeof x === "string"),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveFlashCheckpoint(checkpoint: FlashCheckpoint): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      CHECKPOINT_STORAGE_KEY,
+      JSON.stringify({ ...checkpoint, updatedAt: Date.now() }),
+    );
+  } catch {
+    // Ignore storage quota / private browsing errors
+  }
+}
+
+export function clearFlashCheckpoint(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(CHECKPOINT_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function createFlashCheckpoint(
+  deviceInfo: ConnectedDeviceInfo,
+  pkg: InspectedFastbootZip,
+): FlashCheckpoint {
+  return {
+    version: 1,
+    serialno: deviceInfo.serialno,
+    fileName: pkg.fileName,
+    fileSizeBytes: pkg.fileSizeBytes,
+    slot: deviceInfo.currentSlot,
+    updatedAt: Date.now(),
+    bootloaderDone: [],
+    superWiped: false,
+    dynamicDone: [],
+  };
+}
+
+export function isMatchingCheckpoint(
+  cp: FlashCheckpoint | null,
+  deviceInfo: ConnectedDeviceInfo | null,
+  pkg: InspectedFastbootZip | null,
+): cp is FlashCheckpoint {
+  if (!cp || !deviceInfo || !pkg) return false;
+  return (
+    cp.serialno === deviceInfo.serialno &&
+    cp.fileName === pkg.fileName &&
+    cp.fileSizeBytes === pkg.fileSizeBytes &&
+    cp.slot === deviceInfo.currentSlot
+  );
+}
+
 export type FlashStage =
   | "idle"
   | "bootloader"
@@ -619,6 +724,10 @@ export class MiroFastbootSession {
     pkg: InspectedFastbootZip,
     onProgress: (ev: FlashProgressEvent) => void,
     onLog: (line: string) => void,
+    options?: {
+      checkpoint?: FlashCheckpoint | null;
+      onCheckpoint?: (cp: FlashCheckpoint) => void;
+    },
   ): Promise<boolean> {
     const totalSteps =
       pkg.bootloaderEntries.length +
@@ -642,8 +751,25 @@ export class MiroFastbootSession {
     }
 
     const maxDl = this.info?.maxDownloadSize ?? 256 * 1024 * 1024;
+    const cp: FlashCheckpoint | null =
+      options?.checkpoint ?? (this.info ? createFlashCheckpoint(this.info, pkg) : null);
+    const skipSet = new Set(cp?.bootloaderDone ?? []);
 
     for (const item of pkg.bootloaderEntries) {
+      if (skipSet.has(item.partition)) {
+        completed++;
+        onLog(`Skipping ${item.partition} (already completed in checkpoint).`);
+        onProgress({
+          stage: "bootloader",
+          partition: item.partition,
+          action: "verify",
+          stepProgress: 1,
+          overallProgress: completed / totalSteps,
+          message: `Skipped ${item.partition} (checkpoint)`,
+        });
+        continue;
+      }
+
       onLog(`Unpacking ${item.filename} (${formatBytes(item.sizeBytes)})...`);
       let blob = await this.extractEntry(item, (p) => {
         onProgress({
@@ -682,6 +808,13 @@ export class MiroFastbootSession {
 
       completed++;
       onLog(`Finished ${item.partition}.`);
+      if (cp) {
+        if (!cp.bootloaderDone.includes(item.partition)) {
+          cp.bootloaderDone.push(item.partition);
+        }
+        saveFlashCheckpoint(cp);
+        options?.onCheckpoint?.({ ...cp });
+      }
     }
 
     onLog("Phase 1 complete. Rebooting into fastbootd...");
@@ -731,11 +864,17 @@ export class MiroFastbootSession {
 
   /**
    * Executes Phase 2 in fastbootd (super_empty + dynamic partitions + clean wipe).
+   * When a matching checkpoint is provided, safely skips already-completed super layout
+   * and logical partitions (verifying non-zero partition-size on device first).
    */
   public async runFastbootdPhase(
     pkg: InspectedFastbootZip,
     onProgress: (ev: FlashProgressEvent) => void,
     onLog: (line: string) => void,
+    options?: {
+      checkpoint?: FlashCheckpoint | null;
+      onCheckpoint?: (cp: FlashCheckpoint) => void;
+    },
   ): Promise<void> {
     const isUserspace = (await this.device.getVariable("is-userspace")) === "yes";
     if (!isUserspace) {
@@ -763,37 +902,85 @@ export class MiroFastbootSession {
         ? Math.min(parsedMax, 512 * 1024 * 1024)
         : 256 * 1024 * 1024;
 
-    if (pkg.superEmptyEntry) {
-      onLog(`Unpacking ${pkg.superEmptyEntry.filename}...`);
-      const superBlob = await this.extractEntry(pkg.superEmptyEntry, (p) => {
-        onProgress({
-          stage: "super",
-          partition: "super",
-          action: "unpack",
-          stepProgress: p * 0.4,
-          overallProgress: (completed + p * 0.4) / totalSteps,
-          message: "Preparing super partition table",
-        });
-      });
+    const currentSlot = (await this.device.getVariable("current-slot")) ?? this.info?.currentSlot ?? "a";
+    const cp: FlashCheckpoint | null =
+      options?.checkpoint ??
+      (this.info ? createFlashCheckpoint({ ...this.info, currentSlot }, pkg) : null);
 
-      const superName = (await this.device.getVariable("super-partition-name")) || "super";
-      onLog(`Updating ${superName} partition layout (wipe)...`);
-      await this.device.upload(superName, await superBlob.arrayBuffer(), (p) => {
-        onProgress({
-          stage: "super",
-          partition: superName,
-          action: "wipe",
-          stepProgress: 0.4 + p * 0.6,
-          overallProgress: (completed + 0.4 + p * 0.6) / totalSteps,
-          message: `Updating ${superName} layout`,
+    if (pkg.superEmptyEntry) {
+      if (cp?.superWiped) {
+        completed++;
+        onLog("Skipping super_empty layout wipe (already initialized in checkpoint).");
+      } else {
+        onLog(`Unpacking ${pkg.superEmptyEntry.filename}...`);
+        const superBlob = await this.extractEntry(pkg.superEmptyEntry, (p) => {
+          onProgress({
+            stage: "super",
+            partition: "super",
+            action: "unpack",
+            stepProgress: p * 0.4,
+            overallProgress: (completed + p * 0.4) / totalSteps,
+            message: "Preparing super partition table",
+          });
         });
-      });
-      await this.device.runCommand(`update-super:${superName}:wipe`);
-      completed++;
-      onLog(`Updated ${superName} partition table.`);
+
+        const superName = (await this.device.getVariable("super-partition-name")) || "super";
+        onLog(`Updating ${superName} partition layout (wipe)...`);
+        await this.device.upload(superName, await superBlob.arrayBuffer(), (p) => {
+          onProgress({
+            stage: "super",
+            partition: superName,
+            action: "wipe",
+            stepProgress: 0.4 + p * 0.6,
+            overallProgress: (completed + 0.4 + p * 0.6) / totalSteps,
+            message: `Updating ${superName} layout`,
+          });
+        });
+        await this.device.runCommand(`update-super:${superName}:wipe`);
+        completed++;
+        onLog(`Updated ${superName} partition table.`);
+        if (cp) {
+          cp.superWiped = true;
+          cp.dynamicDone = [];
+          saveFlashCheckpoint(cp);
+          options?.onCheckpoint?.({ ...cp });
+        }
+      }
     }
 
+    const dynamicSkipSet = new Set(cp?.superWiped ? (cp?.dynamicDone ?? []) : []);
+
     for (const item of pkg.dynamicEntries) {
+      if (dynamicSkipSet.has(item.partition)) {
+        // Hardware sanity check: confirm the logical partition actually exists with expected size
+        const targetPart =
+          (await this.device.getVariable(`has-slot:${item.partition}`)) === "yes"
+            ? `${item.partition}_${currentSlot}`
+            : item.partition;
+        const sizeHex = await this.device.getVariable(`partition-size:${targetPart}`);
+        const onDeviceBytes = sizeHex ? Number.parseInt(sizeHex, 16) : 0;
+        const expectedBytes = Math.ceil(item.sizeBytes / SPARSE_BLOCK_SIZE) * SPARSE_BLOCK_SIZE;
+
+        if (onDeviceBytes >= expectedBytes && onDeviceBytes > 0) {
+          completed++;
+          onLog(
+            `Skipping ${item.partition} (verified in checkpoint & device size ${formatBytes(onDeviceBytes)}).`,
+          );
+          onProgress({
+            stage: "super",
+            partition: item.partition,
+            action: "verify",
+            stepProgress: 1,
+            overallProgress: completed / totalSteps,
+            message: `Skipped ${item.partition} (checkpoint)`,
+          });
+          continue;
+        }
+        onLog(
+          `Checkpoint listed ${item.partition}, but device size mismatch (${onDeviceBytes} vs ${expectedBytes}); reflashing.`,
+        );
+      }
+
       if (item.sizeBytes > STREAM_SLICE_CAP) {
         // Stream directly from ZIP -> 128 MiB sparse slices -> USB (zero multi-GB Blob RAM)
         await streamZipEntryToFastboot(
@@ -847,9 +1034,16 @@ export class MiroFastbootSession {
 
       completed++;
       onLog(`Finished ${item.partition}.`);
+      if (cp) {
+        if (!cp.dynamicDone.includes(item.partition)) {
+          cp.dynamicDone.push(item.partition);
+        }
+        saveFlashCheckpoint(cp);
+        options?.onCheckpoint?.({ ...cp });
+      }
     }
 
-    // Clean wipe: erase userdata & metadata
+    // Clean wipe: erase userdata & metadata (never skipped)
     onLog("Wiping userdata and metadata...");
     onProgress({
       stage: "wiping",
@@ -870,6 +1064,7 @@ export class MiroFastbootSession {
       message: "Erasing metadata",
     });
     await this.device.runCommand("erase:metadata");
+    clearFlashCheckpoint();
     onLog("Erased userdata and metadata. Installation complete.");
 
     onProgress({

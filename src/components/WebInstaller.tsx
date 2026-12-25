@@ -10,11 +10,16 @@ import type { InstallFlavor } from "../pages/InstallPage";
 import { copyToClipboard } from "../utils/clipboard";
 import {
   MiroFastbootSession,
+  clearFlashCheckpoint,
+  createFlashCheckpoint,
   formatBytes,
   formatWebUsbError,
   inspectFastbootZip,
+  isMatchingCheckpoint,
   isWebUsbSupported,
+  loadFlashCheckpoint,
   type ConnectedDeviceInfo,
+  type FlashCheckpoint,
   type FlashProgressEvent,
   type FlashStage,
   type InspectedFastbootZip,
@@ -143,6 +148,9 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
   const [rebootSent, setRebootSent] = useState<"system" | "recovery" | null>(null);
   const [wizardStep, setWizardStep] = useState<number>(1);
   const [completionNote, setCompletionNote] = useState<string>("");
+  const [savedCheckpoint, setSavedCheckpoint] = useState<FlashCheckpoint | null>(() =>
+    loadFlashCheckpoint(),
+  );
   const celebratedRef = useRef(false);
 
   useEffect(() => {
@@ -225,37 +233,99 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
     setProgress(ev);
   }, []);
 
-  const handleStartFlash = useCallback(async () => {
-    if (!pkg || !deviceInfo || pkg.missingCritical.length > 0 || !wipeConfirmed) return;
-    setErrorMsg(null);
-    setRebootSent(null);
+  const matchingCheckpoint = isMatchingCheckpoint(savedCheckpoint, deviceInfo, pkg)
+    ? savedCheckpoint
+    : null;
 
-    try {
-      const session = getSession();
-      if (deviceInfo.isUserspace) {
-        // Device is already in fastbootd (e.g. resuming after Phase 1 already flashed bootloader images)
-        setStage("super");
-        appendLog("Device is already in fastbootd. Running Phase 2 (super partitions + wipe)...");
-        await session.runFastbootdPhase(pkg, handleProgress, appendLog);
-        setStage("complete");
-        return;
-      }
+  const canResumeFastbootdCheckpoint = Boolean(
+    matchingCheckpoint &&
+      deviceInfo?.isUserspace &&
+      matchingCheckpoint.superWiped &&
+      matchingCheckpoint.dynamicDone.length > 0,
+  );
 
-      setStage("bootloader");
-      const autoReconnected = await session.runBootloaderPhase(pkg, handleProgress, appendLog);
-      if (autoReconnected) {
-        await session.runFastbootdPhase(pkg, handleProgress, appendLog);
-        setStage("complete");
-      } else {
-        setStage("waiting-fastbootd");
-      }
-    } catch (err) {
-      const message = formatWebUsbError(err);
-      setStage("error");
-      setErrorMsg(message);
-      appendLog(`Flash error: ${message}`);
+  const canResumeBootloaderCheckpoint = Boolean(
+    matchingCheckpoint &&
+      deviceInfo &&
+      !deviceInfo.isUserspace &&
+      matchingCheckpoint.bootloaderDone.length > 0,
+  );
+
+  const nextCheckpointPartition = (() => {
+    if (!matchingCheckpoint || !pkg) return null;
+    if (deviceInfo?.isUserspace && matchingCheckpoint.superWiped) {
+      const done = new Set(matchingCheckpoint.dynamicDone);
+      return pkg.dynamicEntries.find((e) => !done.has(e.partition))?.partition ?? "wipe";
     }
-  }, [appendLog, deviceInfo, getSession, handleProgress, pkg, wipeConfirmed]);
+    if (deviceInfo && !deviceInfo.isUserspace && matchingCheckpoint.bootloaderDone.length > 0) {
+      const done = new Set(matchingCheckpoint.bootloaderDone);
+      return pkg.bootloaderEntries.find((e) => !done.has(e.partition))?.partition ?? "fastbootd";
+    }
+    return null;
+  })();
+
+  const handleStartFlash = useCallback(
+    async (useCheckpoint: boolean) => {
+      if (!pkg || !deviceInfo || pkg.missingCritical.length > 0 || !wipeConfirmed) return;
+      setErrorMsg(null);
+      setRebootSent(null);
+
+      let activeCp: FlashCheckpoint;
+      if (useCheckpoint && matchingCheckpoint) {
+        activeCp = {
+          ...matchingCheckpoint,
+          bootloaderDone: [...matchingCheckpoint.bootloaderDone],
+          dynamicDone: [...matchingCheckpoint.dynamicDone],
+        };
+      } else {
+        clearFlashCheckpoint();
+        activeCp = createFlashCheckpoint(deviceInfo, pkg);
+        setSavedCheckpoint(null);
+      }
+
+      const cpCallbacks = {
+        checkpoint: activeCp,
+        onCheckpoint: (updated: FlashCheckpoint) => setSavedCheckpoint(updated),
+      };
+
+      try {
+        const session = getSession();
+        if (deviceInfo.isUserspace) {
+          setStage("super");
+          appendLog(
+            useCheckpoint && activeCp.superWiped && activeCp.dynamicDone.length > 0
+              ? `Resuming Phase 2 in fastbootd from checkpoint (${activeCp.dynamicDone.length} super partitions already done)...`
+              : "Device is already in fastbootd. Running Phase 2 (super partitions + wipe)...",
+          );
+          await session.runFastbootdPhase(pkg, handleProgress, appendLog, cpCallbacks);
+          setSavedCheckpoint(null);
+          setStage("complete");
+          return;
+        }
+
+        setStage("bootloader");
+        const autoReconnected = await session.runBootloaderPhase(
+          pkg,
+          handleProgress,
+          appendLog,
+          cpCallbacks,
+        );
+        if (autoReconnected) {
+          await session.runFastbootdPhase(pkg, handleProgress, appendLog, cpCallbacks);
+          setSavedCheckpoint(null);
+          setStage("complete");
+        } else {
+          setStage("waiting-fastbootd");
+        }
+      } catch (err) {
+        const message = formatWebUsbError(err);
+        setStage("error");
+        setErrorMsg(message);
+        appendLog(`Flash error: ${message}`);
+      }
+    },
+    [appendLog, deviceInfo, getSession, handleProgress, matchingCheckpoint, pkg, wipeConfirmed],
+  );
 
   const handleReconnectFastbootd = useCallback(async () => {
     if (!pkg) return;
@@ -270,8 +340,16 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
           "Connected device is still in bootloader mode. Wait for the fastbootd screen on your phone, then click Reconnect in fastbootd again.",
         );
       }
+      const latestCp = loadFlashCheckpoint();
+      const activeCp = isMatchingCheckpoint(latestCp, info, pkg)
+        ? latestCp
+        : createFlashCheckpoint(info, pkg);
       setStage("super");
-      await session.runFastbootdPhase(pkg, handleProgress, appendLog);
+      await session.runFastbootdPhase(pkg, handleProgress, appendLog, {
+        checkpoint: activeCp,
+        onCheckpoint: (updated) => setSavedCheckpoint(updated),
+      });
+      setSavedCheckpoint(null);
       setStage("complete");
     } catch (err) {
       const message = formatWebUsbError(err);
@@ -945,6 +1023,29 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
                 </span>
               </label>
 
+              {(canResumeFastbootdCheckpoint || canResumeBootloaderCheckpoint) &&
+                matchingCheckpoint &&
+                !isBusy && (
+                  <WikiAlert tone="note" prefix="Saved checkpoint detected:">
+                    {canResumeFastbootdCheckpoint ? (
+                      <>
+                        Device <code>{matchingCheckpoint.serialno}</code> already completed{" "}
+                        <strong>{matchingCheckpoint.dynamicDone.length}</strong> super partition(s)
+                        (<code>{matchingCheckpoint.dynamicDone.join(", ")}</code>) for this package.
+                        You can safely resume at <code>{nextCheckpointPartition}</code> or start
+                        Phase 2 clean.
+                      </>
+                    ) : (
+                      <>
+                        Device <code>{matchingCheckpoint.serialno}</code> already completed{" "}
+                        <strong>{matchingCheckpoint.bootloaderDone.length}</strong> bootloader
+                        partition(s) for this package. You can resume at{" "}
+                        <code>{nextCheckpointPartition}</code> or restart clean.
+                      </>
+                    )}
+                  </WikiAlert>
+                )}
+
               <div className="webusb-flash-actions">
                 {stage === "waiting-fastbootd" ? (
                   <M3eButton
@@ -957,13 +1058,38 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
                     <M3eIcon slot="icon" name="usb" />
                     {connecting ? "Connecting…" : "Reconnect in fastbootd"}
                   </M3eButton>
+                ) : canResumeFastbootdCheckpoint || canResumeBootloaderCheckpoint ? (
+                  <>
+                    <M3eButton
+                      id="resume-checkpoint-btn"
+                      variant="filled"
+                      size="medium"
+                      disabled={!canFlash}
+                      onClick={() => void handleStartFlash(true)}
+                    >
+                      <M3eIcon slot="icon" name="bolt" />
+                      {isBusy
+                        ? "Flashing…"
+                        : `Resume from ${nextCheckpointPartition ?? "checkpoint"}`}
+                    </M3eButton>
+                    <M3eButton
+                      id="restart-clean-flash-btn"
+                      variant="outlined"
+                      size="medium"
+                      disabled={!canFlash}
+                      onClick={() => void handleStartFlash(false)}
+                    >
+                      <M3eIcon slot="icon" name="restart_alt" />
+                      {deviceInfo?.isUserspace ? "Restart Phase 2 clean" : "Restart clean"}
+                    </M3eButton>
+                  </>
                 ) : (
                   <M3eButton
                     id="start-flash-btn"
                     variant="filled"
                     size="medium"
                     disabled={!canFlash}
-                    onClick={() => void handleStartFlash()}
+                    onClick={() => void handleStartFlash(false)}
                   >
                     <M3eIcon slot="icon" name="bolt" />
                     {isBusy
