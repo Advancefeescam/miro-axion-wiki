@@ -8,8 +8,10 @@ import {
 } from "./data/release";
 import { TopNav, type PageRoute } from "./components/TopNav";
 import { BrandIcon } from "./components/BrandMarks";
+import { WikiSearch } from "./components/WikiSearch";
 import { OverviewPage } from "./pages/OverviewPage";
 import { InstallPage, type InstallFlavor } from "./pages/InstallPage";
+import { GuidesPage } from "./pages/GuidesPage";
 import { RootPage } from "./pages/RootPage";
 import { ModulesPage } from "./pages/ModulesPage";
 import { DownloadsPage } from "./pages/DownloadsPage";
@@ -22,6 +24,7 @@ const STORAGE_MONET_KEY = "miro-axion29-monet";
 const ROUTE_TITLES: Record<PageRoute, string> = {
   overview: "AxionOS v2.9 NOESIS for POCO F7 Ultra (miro)",
   install: "Install Guide | AxionOS v2.9 NOESIS (miro)",
+  guides: "Guides & Backup | AxionOS v2.9 NOESIS (miro)",
   root: "Rooting Guide (KernelSU-Next & Magisk) | AxionOS v2.9 (miro)",
   modules: "Architecture & Privacy | AxionOS v2.9 (miro)",
   downloads: "Downloads & Status | AxionOS v2.9 (miro)",
@@ -33,6 +36,7 @@ interface ParsedLocation {
   route: PageRoute;
   flavor: InstallFlavor | null;
   step: number;
+  guideSlug: string | null;
 }
 
 function parseHashLocation(): ParsedLocation {
@@ -43,17 +47,20 @@ function parseHashLocation(): ParsedLocation {
       const parsedStep = Number.parseInt(third ?? "1", 10);
       const step =
         Number.isFinite(parsedStep) && parsedStep >= 1 && parsedStep <= 7 ? parsedStep : 1;
-      return { route: "install", flavor: sub, step };
+      return { route: "install", flavor: sub, step, guideSlug: null };
     }
-    return { route: "install", flavor: null, step: 1 };
+    return { route: "install", flavor: null, step: 1, guideSlug: null };
+  }
+  if (segment === "guides") {
+    return { route: "guides", flavor: null, step: 1, guideSlug: sub || null };
   }
   if (segment === "build" || segment === "faq") {
-    return { route: "build", flavor: null, step: 1 };
+    return { route: "build", flavor: null, step: 1, guideSlug: null };
   }
   if (segment === "modules" || segment === "downloads" || segment === "about" || segment === "root") {
-    return { route: segment, flavor: null, step: 1 };
+    return { route: segment, flavor: null, step: 1, guideSlug: null };
   }
-  return { route: "overview", flavor: null, step: 1 };
+  return { route: "overview", flavor: null, step: 1, guideSlug: null };
 }
 
 function readInitialMode(): AppearanceMode {
@@ -83,11 +90,38 @@ export function App() {
   const [loc, setLoc] = useState<ParsedLocation>(parseHashLocation);
   const [mode, setMode] = useState<AppearanceMode>(readInitialMode);
   const [monet, setMonet] = useState<MonetPreset>(readInitialMonet);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     const onHashChange = () => setLoc(parseHashLocation());
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen((open) => !open);
+        return;
+      }
+      if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const target = event.target as HTMLElement | null;
+        const tag = target?.tagName;
+        if (
+          tag === "INPUT" ||
+          tag === "TEXTAREA" ||
+          tag === "SELECT" ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   useEffect(() => {
@@ -100,7 +134,7 @@ export function App() {
     scrollTopNow();
     const raf = window.requestAnimationFrame(scrollTopNow);
     return () => window.cancelAnimationFrame(raf);
-  }, [loc.route, loc.flavor]);
+  }, [loc.route, loc.flavor, loc.guideSlug]);
 
   useEffect(() => {
     const themeEl = document.getElementById("app-theme") as M3eThemeElement | null;
@@ -129,7 +163,17 @@ export function App() {
     (route: PageRoute) => {
       const nextHash = route === "overview" ? "#/" : `#/${route}`;
       setHash(nextHash);
-      setLoc({ route, flavor: null, step: 1 });
+      setLoc({ route, flavor: null, step: 1, guideSlug: null });
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    },
+    [setHash],
+  );
+
+  const openGuide = useCallback(
+    (slug: string | null) => {
+      const nextHash = slug ? `#/guides/${slug}` : "#/guides";
+      setHash(nextHash);
+      setLoc({ route: "guides", flavor: null, step: 1, guideSlug: slug });
       window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     },
     [setHash],
@@ -138,7 +182,7 @@ export function App() {
   const selectFlavor = useCallback(
     (flavor: InstallFlavor) => {
       setHash(`#/install/${flavor}/1`);
-      setLoc({ route: "install", flavor, step: 1 });
+      setLoc({ route: "install", flavor, step: 1, guideSlug: null });
       window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
     },
     [setHash],
@@ -146,7 +190,7 @@ export function App() {
 
   const resetFlavor = useCallback(() => {
     setHash("#/install");
-    setLoc({ route: "install", flavor: null, step: 1 });
+    setLoc({ route: "install", flavor: null, step: 1, guideSlug: null });
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   }, [setHash]);
 
@@ -154,7 +198,7 @@ export function App() {
     (step: number) => {
       const activeFlavor = loc.flavor ?? "privacy";
       setHash(`#/install/${activeFlavor}/${step}`);
-      setLoc({ route: "install", flavor: activeFlavor, step });
+      setLoc({ route: "install", flavor: activeFlavor, step, guideSlug: null });
     },
     [loc.flavor, setHash],
   );
@@ -166,10 +210,18 @@ export function App() {
       <TopNav
         route={loc.route}
         onNavigate={navigate}
+        onOpenSearch={() => setSearchOpen(true)}
         mode={mode}
         onModeChange={setMode}
         monet={monet}
         onMonetChange={setMonet}
+      />
+
+      <WikiSearch
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onNavigate={navigate}
+        onOpenGuide={(slug) => openGuide(slug)}
       />
 
       <main id="main-content">
@@ -187,9 +239,22 @@ export function App() {
                 onNavigate={navigate}
               />
             )}
+            {loc.route === "guides" && (
+              <GuidesPage
+                slug={loc.guideSlug}
+                onOpenGuide={openGuide}
+                onNavigate={navigate}
+                onOpenSearch={() => setSearchOpen(true)}
+              />
+            )}
             {loc.route === "root" && <RootPage onNavigate={navigate} />}
             {loc.route === "modules" && <ModulesPage onNavigate={navigate} />}
-            {loc.route === "downloads" && <DownloadsPage onNavigate={navigate} />}
+            {loc.route === "downloads" && (
+              <DownloadsPage
+                onNavigate={navigate}
+                onOpenGuide={(slug) => openGuide(slug)}
+              />
+            )}
             {loc.route === "build" && <BuildPage onNavigate={navigate} />}
             {loc.route === "about" && <AboutPage onNavigate={navigate} />}
           </div>

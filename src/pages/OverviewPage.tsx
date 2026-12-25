@@ -320,6 +320,18 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
                 </li>
                 <li>
                   <a
+                    href="#/guides"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate("guides");
+                    }}
+                  >
+                    <strong>Guides, backup &amp; rooting</strong>
+                  </a>
+                  : unrooted &amp; NeoBackup migration, KernelSU-Next / Magisk rooting, OTA survival, and HyperOS rollback.
+                </li>
+                <li>
+                  <a
                     href="#/modules"
                     onClick={(e) => {
                       e.preventDefault();

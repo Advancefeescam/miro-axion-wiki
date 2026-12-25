@@ -6,11 +6,20 @@ import { M3eMenu, M3eMenuItem, M3eMenuTrigger } from "@m3e/react/menu";
 import { MONET_PRESETS, type AppearanceMode, type MonetPreset } from "../data/release";
 import { AxionAtomMark } from "./BrandMarks";
 
-export type PageRoute = "overview" | "install" | "root" | "modules" | "downloads" | "build" | "about";
+export type PageRoute =
+  | "overview"
+  | "install"
+  | "guides"
+  | "root"
+  | "modules"
+  | "downloads"
+  | "build"
+  | "about";
 
 interface TopNavProps {
   route: PageRoute;
   onNavigate: (route: PageRoute) => void;
+  onOpenSearch: () => void;
   mode: AppearanceMode;
   onModeChange: (mode: AppearanceMode) => void;
   monet: MonetPreset;
@@ -20,7 +29,7 @@ interface TopNavProps {
 const NAV_ITEMS: Array<{ route: PageRoute; href: string; label: string }> = [
   { route: "overview", href: "#/", label: "Overview" },
   { route: "install", href: "#/install", label: "Install" },
-  { route: "root", href: "#/root", label: "Root" },
+  { route: "guides", href: "#/guides", label: "Guides" },
   { route: "modules", href: "#/modules", label: "Modules" },
   { route: "downloads", href: "#/downloads", label: "Downloads" },
   { route: "build", href: "#/build", label: "Build" },
@@ -35,6 +44,7 @@ const APPEARANCE_MODES: Array<{ id: AppearanceMode; label: string; icon: string 
 export function TopNav({
   route,
   onNavigate,
+  onOpenSearch,
   mode,
   onModeChange,
   monet,
@@ -69,27 +79,40 @@ export function TopNav({
           </a>
 
           <nav className="wiki-nav" aria-label="Primary navigation">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.route}
-                href={item.href}
-                id={`nav-${item.route}`}
-                className={`wiki-nav__link ${
-                  route === item.route ? "wiki-nav__link--active" : ""
-                }`}
-                aria-current={route === item.route ? "page" : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(item.route);
-                }}
-              >
-                {item.label}
-              </a>
-            ))}
+            {NAV_ITEMS.map((item) => {
+              const isActive =
+                route === item.route || (item.route === "guides" && route === "root");
+              return (
+                <a
+                  key={item.route}
+                  href={item.href}
+                  id={`nav-${item.route}`}
+                  className={`wiki-nav__link ${isActive ? "wiki-nav__link--active" : ""}`}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate(item.route);
+                  }}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
         </div>
 
         <div className="wiki-navbar__controls">
+          <button
+            id="nav-search-trigger"
+            type="button"
+            className="nav-search-btn"
+            aria-label="Search wiki (Ctrl+K)"
+            onClick={onOpenSearch}
+          >
+            <M3eIcon name="search" />
+            <span className="nav-search-btn__label">Search</span>
+            <kbd className="nav-search-btn__kbd">Ctrl K</kbd>
+          </button>
           <M3eIconButton
             id="appearance-menu-trigger"
             variant="standard"
@@ -170,6 +193,19 @@ export function TopNav({
                 {item.label}
               </a>
             ))}
+            <a
+              href="#/root"
+              className={`mobile-drawer__link ${
+                route === "root" ? "mobile-drawer__link--active" : ""
+              }`}
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate("root");
+                setMobileOpen(false);
+              }}
+            >
+              Rooting Guide
+            </a>
             <a
               href="#/about"
               className={`mobile-drawer__link ${

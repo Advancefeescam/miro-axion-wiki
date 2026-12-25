@@ -3,6 +3,7 @@ import { M3eButton } from "@m3e/react/button";
 import { M3eFilterChip, M3eFilterChipSet } from "@m3e/react/chips";
 import { M3eIcon } from "@m3e/react/icon";
 import { RELEASE_CONFIG, type StatusLevel } from "../data/release";
+import { AxionVersionClone } from "../components/AxionVersionClone";
 import { PrivacyShieldMark, VanillaMark } from "../components/BrandMarks";
 import type { PageRoute } from "../components/TopNav";
 import { copyToClipboard } from "../utils/clipboard";
@@ -12,6 +13,7 @@ type ReleaseTab = "privacy" | "vanilla";
 
 interface DownloadsPageProps {
   onNavigate: (route: PageRoute) => void;
+  onOpenGuide?: (slug: string) => void;
 }
 
 const FLAVOR_FOLDERS: Record<
@@ -43,7 +45,7 @@ function statusClassFor(status: StatusLevel): string {
   }
 }
 
-export function DownloadsPage({ onNavigate }: DownloadsPageProps) {
+export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
   const [flavorTab, setFlavorTab] = useState<ReleaseTab>("privacy");
   const [filter, setFilter] = useState<StatusFilter>("All");
   const { rom, gapps, downloads, hardwareMatrix, knownQuirks, changelog } = RELEASE_CONFIG;
@@ -88,52 +90,76 @@ export function DownloadsPage({ onNavigate }: DownloadsPageProps) {
           Back to overview
         </a>
 
-        <div className="page-head-row">
-          <div>
-            <h1 className="wiki-title">Downloads &amp; Hardware Status</h1>
+        <div className="downloads-hero-split">
+          <div className="downloads-hero-split__main">
+            <h1 className="wiki-title">Downloads &amp; Current Version</h1>
             <p className="wiki-lead page-head-lead">
               Signed <code>user</code> builds for POCO F7 Ultra (<code>miro</code>) · {rom.name} ·{" "}
               Released {rom.releaseDate}
             </p>
+
+            <div className="downloads-hero-actions">
+              <M3eButton
+                id="downloads-open-webusb"
+                variant="filled"
+                size="small"
+                onClick={() => onNavigate("install")}
+              >
+                <M3eIcon slot="icon" name="usb" />
+                Install in browser
+              </M3eButton>
+              <M3eButton
+                id="downloads-open-backup"
+                variant="outlined"
+                size="small"
+                onClick={() =>
+                  onOpenGuide ? onOpenGuide("backup-migration") : onNavigate("guides")
+                }
+              >
+                <M3eIcon slot="icon" name="settings_backup_restore" />
+                Backup guide
+              </M3eButton>
+            </div>
+
+            {/* Flavor selector tabs */}
+            <div className="install-mode-tabs" role="tablist" aria-label="Build flavor">
+              <button
+                id="dl-tab-privacy"
+                type="button"
+                role="tab"
+                aria-selected={flavorTab === "privacy"}
+                className="install-mode-tab"
+                onClick={() => setFlavorTab("privacy")}
+              >
+                <PrivacyShieldMark />
+                <span>Privacy + MiuiCamera</span>
+              </button>
+              <button
+                id="dl-tab-vanilla"
+                type="button"
+                role="tab"
+                aria-selected={flavorTab === "vanilla"}
+                className="install-mode-tab"
+                onClick={() => setFlavorTab("vanilla")}
+              >
+                <VanillaMark />
+                <span>Vanilla + MiuiCamera</span>
+              </button>
+            </div>
+
+            <p className="dl-flavor-note">{flavorMeta.note}</p>
           </div>
-          <M3eButton
-            id="downloads-open-webusb"
-            variant="filled"
-            size="small"
-            onClick={() => onNavigate("install")}
-          >
-            <M3eIcon slot="icon" name="usb" />
-            Install in browser
-          </M3eButton>
-        </div>
 
-        {/* Flavor selector tabs */}
-        <div className="install-mode-tabs" role="tablist" aria-label="Build flavor">
-          <button
-            id="dl-tab-privacy"
-            type="button"
-            role="tab"
-            aria-selected={flavorTab === "privacy"}
-            className="install-mode-tab"
-            onClick={() => setFlavorTab("privacy")}
-          >
-            <PrivacyShieldMark />
-            <span>Privacy + MiuiCamera</span>
-          </button>
-          <button
-            id="dl-tab-vanilla"
-            type="button"
-            role="tab"
-            aria-selected={flavorTab === "vanilla"}
-            className="install-mode-tab"
-            onClick={() => setFlavorTab("vanilla")}
-          >
-            <VanillaMark />
-            <span>Vanilla + MiuiCamera</span>
-          </button>
+          <aside className="downloads-hero-split__phone" aria-label="Current version preview">
+            <AxionVersionClone
+              onOpenChangelog={() => {
+                document
+                  .getElementById("changelog-heading")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
+            />
+          </aside>
         </div>
-
-        <p className="dl-flavor-note">{flavorMeta.note}</p>
 
         {/* 2-column primary download grid for selected flavor */}
         <div className="dl-primary-grid">
