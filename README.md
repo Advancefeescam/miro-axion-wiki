@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/banner-noesis.webp" alt="AxionOS v2.9 NOESIS for POCO F7 Ultra (miro)" width="760" />
+</p>
+
 # AxionOS v2.9 NOESIS Wiki & WebUSB Installer (`miro`)
 
 Documentation, interactive 3D hardware showcase, and browser-based WebUSB ROM installer for unofficial **AxionOS v2.9 NOESIS** (`lineage-23.2` / Android 16 QPR2) builds on the **Xiaomi POCO F7 Ultra / Redmi K80 Pro (`miro`, SM8750)**.
