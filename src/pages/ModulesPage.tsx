@@ -37,6 +37,8 @@ export function ModulesPage({ onNavigate }: ModulesPageProps) {
     });
   };
 
+  const activeCount = Object.values(flags).filter(Boolean).length;
+
   const generatedSnippet = useMemo(() => {
     const lines = ["# Build with opt-in vendor/privacy flags"];
     const allOn = Object.values(flags).every(Boolean);
@@ -65,7 +67,7 @@ export function ModulesPage({ onNavigate }: ModulesPageProps) {
 
   return (
     <div className="container">
-      <div className="wiki-single-col">
+      <div className="wiki-wide-col">
         <a
           href="#/"
           className="back-link"
@@ -78,165 +80,253 @@ export function ModulesPage({ onNavigate }: ModulesPageProps) {
           Back to overview
         </a>
 
-        <h1 className="wiki-title">Build Architecture &amp; Privacy Options</h1>
-        <div className="wiki-codename">
-          Three build layers: core hardware bring-up, stock MiuiCamera, and optional privacy overlay
-        </div>
-
-        <p className="wiki-lead">
-          The build is split into three separate layers that can be toggled at compile time. Both
-          Vanilla and Privacy releases share the same core hardware bring-up and camera stack.
-        </p>
-
-        {/* Layer 1 */}
-        <h2 className="wiki-h2">Layer 1: Core Device Bring-Up ({repositories.coreRepoName})</h2>
-        <p>
-          Maintained as 60 ordered patches on top of AxionOS <code>lineage-23.2</code> (Android 16
-          QPR2) and stock HyperOS 3 (<code>OS3.0.302.0.WOMIDXM</code>) vendor blobs, checked before
-          building by <code>validate-miro-tree.py</code>:
-        </p>
-        <ul className="wiki-list">
-          <li>
-            <strong>Kernel &amp; HALs:</strong> Stock-aligned Linux <code>6.6.118</code> GKI,{" "}
-            <code>vendor_dlkm</code> depmod pipeline, Goodix Ultrasonic UDFPS, NXP SN220T NFC,
-            AudioReach with calibrated volume steps, and QTI AIDL Vibrator.
-          </li>
-          <li>
-            <strong>Power &amp; diagnostics:</strong> Charging Control wired to{" "}
-            <code>/sys/class/xm_power/charger/smart_charge/smart_night</code>, Battery State of
-            Health fallback in <code>healthd</code>, cleaned global NTP in <code>gps.conf</code>,
-            and SM8750 thermal zone filtering in <code>AxDiagnostics</code>.
-          </li>
-          <li>
-            <strong>Dual-channel OTA overlays:</strong> <code>UpdaterOverlayMiro</code> (Vanilla)
-            and <code>UpdaterOverlayMiroPrivacy</code> (Privacy) keep the two update channels
-            separate.
-          </li>
-        </ul>
-
-        {/* Layer 2 */}
-        <h2 className="wiki-h2">
-          Layer 2: Stock MiuiCamera &amp; NPU Models ({repositories.miuiCameraRepoName})
-        </h2>
-        <p>
-          Includes Xiaomi&apos;s MIVI v4.0 camera app alongside open-source Camera2 apps (Aperture,
-          banking apps, QR scanners):
-        </p>
-        <ul className="wiki-list">
-          <li>
-            <strong>SM8750 Hexagon v79 NPU models:</strong> All 17 Qualcomm QNN libraries
-            (matching stock <code>OS3.0.302.0</code>), 14 <code>qsn*.bin</code> files, and all 68{" "}
-            <code>bm5a79v08s13n*.bin</code> BitML models symlinked into{" "}
-            <code>/vendor/lib64/</code> where <code>libbitmlenginev2.so</code> loads them.
-          </li>
-          <li>
-            <strong>Camera2 stability fix:</strong> Injects{" "}
-            <code>com.xiaomi.sessionparams.clientName</code> into a local{" "}
-            <code>halSessionParams</code> copy in <code>Camera3Device.cpp</code> and sets{" "}
-            <code>persist.vendor.camera.sdk.third.jpegr.enable=1</code> so switching between
-            Aperture and MiuiCamera does not crash <code>camera.provider</code>.
-          </li>
-          <li>
-            <strong>MiuiCameraOverlay RRO:</strong> Supplies an adaptive icon (with monochrome
-            themed layer) and suppresses the Chinese <code>IMiSysImpl</code> toast without exposing
-            privileged vendor APIs.
-          </li>
-        </ul>
-
-        <div
-          className="wiki-table-wrap"
-          tabIndex={0}
-          role="region"
-          aria-label="Camera comparison table"
-        >
-          <table className="wiki-table">
-            <caption className="visually-hidden">MiuiCamera vs Aperture comparison</caption>
-            <thead>
-              <tr>
-                <th scope="col">Aspect</th>
-                <th scope="col">MiuiCamera (MIVI v4.0)</th>
-                <th scope="col">LineageOS Aperture (Camera2)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cameraComparison.map((row) => (
-                <tr key={row.aspect}>
-                  <th scope="row">{row.aspect}</th>
-                  <td className="wiki-table__muted">{row.miuiCamera}</td>
-                  <td className="wiki-table__muted">{row.aperture}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Layer 3 */}
-        <h2 className="wiki-h2">Layer 3: Optional Privacy Overlay ({repositories.privacyRepoName})</h2>
-        <p>
-          Enabled in the <strong>Privacy + MiuiCamera</strong> build (<code>--with-privacy</code>)
-          and omitted in the Vanilla build to avoid WebView conflicts with MindTheGapps. Toggle the
-          build flags below to preview the build command:
-        </p>
-
-        <div className="privacy-presets">
+        <div className="page-head-row">
+          <div>
+            <h1 className="wiki-title">Architecture &amp; Modules</h1>
+            <p className="wiki-lead page-head-lead">
+              The build is composed from three separate layers. Vanilla and Privacy share the exact
+              same hardware bring-up and stock camera stack; only the top privacy layer changes.
+            </p>
+          </div>
           <M3eButton
-            id="privacy-preset-all"
-            variant="tonal"
-            size="extra-small"
-            onClick={() => applyPreset("privacy")}
-          >
-            Full Privacy (Default)
-          </M3eButton>
-          <M3eButton
-            id="privacy-preset-gapps"
             variant="outlined"
-            size="extra-small"
-            onClick={() => applyPreset("gapps-safe")}
+            size="small"
+            onClick={() => onNavigate("build")}
           >
-            GApps-safe (Disable Vanadium)
+            <M3eIcon slot="icon" name="terminal" />
+            Build guide
           </M3eButton>
         </div>
 
-        <div className="privacy-rows">
-          {privacyToggles.map((item) => {
-            const enabled = flags[item.flag];
-            return (
-              <div key={item.flag} className="privacy-row">
-                <div className="privacy-row__info">
-                  <span className="privacy-row__flag">{item.flag}</span>
-                  <div className="privacy-row__title">{item.title}</div>
-                  <p className="privacy-row__desc">
-                    {item.summary} {item.details}
-                  </p>
-                  <div className="privacy-row__pkgs">Packages: {item.packages.join(", ")}</div>
-                </div>
-                <M3eSwitch
-                  id={`toggle-${item.flag}`}
-                  checked={enabled}
-                  aria-label={`Toggle ${item.flag}`}
-                  onChange={() => toggleFlag(item.flag)}
-                />
+        {/* Visual 3-layer stack diagram (top overlay -> camera -> core hardware base) */}
+        <section className="page-section" aria-labelledby="stack-heading">
+          <h2 id="stack-heading" className="wiki-h2">
+            Three-layer stack
+          </h2>
+
+          <div className="layer-stack">
+            <article className="layer-plate layer-plate--optin">
+              <div className="layer-plate__rail">
+                <span className="layer-plate__idx">Layer 3</span>
+                <span className="layer-plate__mode">Opt-in · Privacy flavor</span>
               </div>
-            );
-          })}
-        </div>
+              <div className="layer-plate__content">
+                <div className="layer-plate__head">
+                  <h3 className="layer-plate__title">Privacy Overlay</h3>
+                  <code className="layer-plate__repo" translate="no">
+                    {repositories.privacyRepoName}
+                  </code>
+                </div>
+                <p className="layer-plate__desc">
+                  Enabled with <code>--with-privacy</code> and omitted in the Vanilla release so
+                  MindTheGapps users avoid WebView conflicts.
+                </p>
+                <div className="layer-tags">
+                  <span className="layer-tag">Vanadium WebView</span>
+                  <span className="layer-tag">supl.grapheneos.org:7275</span>
+                  <span className="layer-tag">Quad9 9.9.9.9 DNS</span>
+                  <span className="layer-tag">GrapheneOS captive portal &amp; NTP</span>
+                </div>
+              </div>
+            </article>
 
-        {flags.PRIVACY_VANADIUM_WEBVIEW && (
-          <WikiAlert tone="note">
-            Keep <code>PRIVACY_VANADIUM_WEBVIEW=true</code> for pure Vanilla privacy installs. If
-            you plan to flash MindTheGapps, use the standard <strong>Vanilla + MiuiCamera</strong>{" "}
-            release instead.
-          </WikiAlert>
-        )}
+            <article className="layer-plate">
+              <div className="layer-plate__rail">
+                <span className="layer-plate__idx">Layer 2</span>
+                <span className="layer-plate__mode">Included in both flavors</span>
+              </div>
+              <div className="layer-plate__content">
+                <div className="layer-plate__head">
+                  <h3 className="layer-plate__title">Stock MiuiCamera &amp; Hexagon v79 NPU</h3>
+                  <code className="layer-plate__repo" translate="no">
+                    {repositories.miuiCameraRepoName}
+                  </code>
+                </div>
+                <p className="layer-plate__desc">
+                  HyperOS 3 MIVI v4.0 camera runtime aligned with stock <code>OS3.0.302.0</code>{" "}
+                  libraries, 17 QNN libs, 14 <code>qsn*.bin</code> files, and all 68{" "}
+                  <code>bm5a79v08s13n*.bin</code> BitML NPU models, plus the{" "}
+                  <code>Camera3Device.cpp</code> <code>halSessionParams</code> stability fix and{" "}
+                  <code>MiuiCameraOverlay</code> adaptive icon RRO.
+                </p>
+                <div className="layer-tags">
+                  <span className="layer-tag">4K60 &amp; 8K24</span>
+                  <span className="layer-tag">68 BitML NPU models</span>
+                  <span className="layer-tag">Camera2 / Aperture coexistence</span>
+                  <span className="layer-tag">6 telemetry components disabled</span>
+                </div>
+              </div>
+            </article>
 
-        <h3 className="wiki-h3">
-          Build command ({Object.values(flags).filter(Boolean).length} / 4 privacy flags active)
-        </h3>
-        <CodeBlock
-          label="AxionOS privacy build command"
-          code={generatedSnippet}
-          copyMessage="Copied build command"
-        />
+            <article className="layer-plate layer-plate--base">
+              <div className="layer-plate__rail">
+                <span className="layer-plate__idx">Layer 1</span>
+                <span className="layer-plate__mode">Shared hardware base</span>
+              </div>
+              <div className="layer-plate__content">
+                <div className="layer-plate__head">
+                  <h3 className="layer-plate__title">Core Device Bring-Up</h3>
+                  <code className="layer-plate__repo" translate="no">
+                    {repositories.coreRepoName}
+                  </code>
+                </div>
+                <p className="layer-plate__desc">
+                  60 ordered patches across 12 repositories on top of AxionOS{" "}
+                  <code>lineage-23.2</code> (Android 16 QPR2), checked by a 51-check pre-build
+                  validator. Covers Linux <code>6.6.118</code> GKI, <code>vendor_dlkm</code>{" "}
+                  depmod, Goodix ultrasonic UDFPS, NXP SN220T NFC, AudioReach volume curves,{" "}
+                  <code>xm_power</code> Charging Control, Battery SOH in <code>healthd</code>,
+                  calibrated AxDiagnostics thermal filtering, and isolated OTA overlays.
+                </p>
+                <div className="layer-tags">
+                  <span className="layer-tag">Linux 6.6.118 GKI</span>
+                  <span className="layer-tag">Goodix Ultrasonic UDFPS</span>
+                  <span className="layer-tag">xm_power Charge Limit</span>
+                  <span className="layer-tag">Dual-channel OTA</span>
+                  <span className="layer-tag">SELinux Enforcing</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* Camera side-by-side table inside clean surface frame */}
+        <section className="page-section" aria-labelledby="camera-compare-heading">
+          <h2 id="camera-compare-heading" className="wiki-h2">
+            MiuiCamera &amp; Aperture side by side
+          </h2>
+          <p className="wiki-muted">
+            Both apps ship preinstalled so you have full Xiaomi hardware modes alongside an
+            open-source Camera2 app for QR codes and quick shots.
+          </p>
+
+          <div className="surface-frame">
+            <div
+              className="wiki-table-wrap wiki-table-wrap--flush"
+              tabIndex={0}
+              role="region"
+              aria-label="Camera comparison table"
+            >
+              <table className="wiki-table wiki-table--padded">
+                <caption className="visually-hidden">MiuiCamera vs Aperture comparison</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Aspect</th>
+                    <th scope="col">MiuiCamera (MIVI v4.0)</th>
+                    <th scope="col">LineageOS Aperture (Camera2)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cameraComparison.map((row) => (
+                    <tr key={row.aspect}>
+                      <th scope="row">{row.aspect}</th>
+                      <td className="wiki-table__muted">{row.miuiCamera}</td>
+                      <td className="wiki-table__muted">{row.aperture}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {/* Interactive Privacy Flag Builder (2-column desktop split) */}
+        <section className="page-section" aria-labelledby="privacy-config-heading">
+          <div className="section-head-split">
+            <div>
+              <h2 id="privacy-config-heading" className="wiki-h2">
+                Privacy overlay flags
+              </h2>
+              <p className="wiki-muted">
+                Every component in <code>vendor/privacy</code> can be switched independently at
+                build time. Toggle the flags below to generate the matching build command.
+              </p>
+            </div>
+            <div className="privacy-presets">
+              <M3eButton
+                id="privacy-preset-all"
+                variant={activeCount === 4 ? "tonal" : "outlined"}
+                size="extra-small"
+                onClick={() => applyPreset("privacy")}
+              >
+                Full Privacy (4/4)
+              </M3eButton>
+              <M3eButton
+                id="privacy-preset-gapps"
+                variant={!flags.PRIVACY_VANADIUM_WEBVIEW && activeCount === 3 ? "tonal" : "outlined"}
+                size="extra-small"
+                onClick={() => applyPreset("gapps-safe")}
+              >
+                GApps-safe (No Vanadium)
+              </M3eButton>
+            </div>
+          </div>
+
+          <div className="privacy-builder-grid">
+            <div className="surface-frame privacy-rows-frame">
+              {privacyToggles.map((item) => {
+                const enabled = flags[item.flag];
+                return (
+                  <div key={item.flag} className="privacy-row">
+                    <div className="privacy-row__info">
+                      <span className="privacy-row__flag">{item.flag}</span>
+                      <div className="privacy-row__title">{item.title}</div>
+                      <p className="privacy-row__desc">
+                        {item.summary} {item.details}
+                      </p>
+                      <div className="privacy-row__pkgs">
+                        Packages: {item.packages.join(", ")}
+                      </div>
+                    </div>
+                    <M3eSwitch
+                      id={`toggle-${item.flag}`}
+                      checked={enabled}
+                      aria-label={`Toggle ${item.flag}`}
+                      onChange={() => toggleFlag(item.flag)}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            <aside className="privacy-preview-sticky" aria-label="Generated build command">
+              <div className="privacy-preview-card">
+                <div className="privacy-preview-card__head">
+                  <strong>Generated build command</strong>
+                  <span className="dl-size">{activeCount} / 4 active</span>
+                </div>
+
+                <div className="privacy-compat-row">
+                  <span
+                    className={`status-label ${
+                      flags.PRIVACY_VANADIUM_WEBVIEW
+                        ? "status-label--optin"
+                        : "status-label--verified"
+                    }`}
+                  >
+                    {flags.PRIVACY_VANADIUM_WEBVIEW
+                      ? "Pure Vanilla / De-Googled"
+                      : "MindTheGapps compatible"}
+                  </span>
+                </div>
+
+                <CodeBlock
+                  label="AxionOS privacy build command"
+                  code={generatedSnippet}
+                  copyMessage="Copied build command"
+                />
+
+                {flags.PRIVACY_VANADIUM_WEBVIEW && (
+                  <WikiAlert tone="note">
+                    Keep <code>PRIVACY_VANADIUM_WEBVIEW=true</code> for pure de-Googled installs.
+                    Use the standard <strong>Vanilla + MiuiCamera</strong> flavor if you want
+                    MindTheGapps.
+                  </WikiAlert>
+                )}
+              </div>
+            </aside>
+          </div>
+        </section>
       </div>
     </div>
   );
