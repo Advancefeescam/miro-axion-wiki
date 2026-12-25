@@ -235,6 +235,7 @@ export function InstallPage({
               setMode("cli");
               onStepChange(1);
             }}
+            onOpenRootGuide={() => onNavigate("root")}
           />
         </div>
 
@@ -655,14 +656,25 @@ export function InstallPage({
                     <M3eIcon slot="trailing-icon" name="arrow_forward" />
                   </M3eButton>
                 ) : (
-                  <M3eButton
-                    id="wizard-finish-btn"
-                    variant="filled"
-                    size="small"
-                    onClick={() => onNavigate("overview")}
-                  >
-                    Back to overview
-                  </M3eButton>
+                  <div className="dl-companion-actions">
+                    <M3eButton
+                      id="wizard-root-btn"
+                      variant="outlined"
+                      size="small"
+                      onClick={() => onNavigate("root")}
+                    >
+                      <M3eIcon slot="icon" name="verified_user" />
+                      Rooting Guide
+                    </M3eButton>
+                    <M3eButton
+                      id="wizard-finish-btn"
+                      variant="filled"
+                      size="small"
+                      onClick={() => onNavigate("overview")}
+                    >
+                      Back to overview
+                    </M3eButton>
+                  </div>
                 )}
               </div>
             </div>

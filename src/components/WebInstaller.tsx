@@ -28,6 +28,7 @@ import {
 interface WebInstallerProps {
   flavor: InstallFlavor;
   onSwitchToManual: () => void;
+  onOpenRootGuide: () => void;
 }
 
 interface BrowserOption {
@@ -119,7 +120,7 @@ function stageRank(stage: FlashStage): number {
   }
 }
 
-export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
+export function WebInstaller({ flavor, onSwitchToManual, onOpenRootGuide }: WebInstallerProps) {
   const { device, gapps, downloads } = RELEASE_CONFIG;
   const webUsbAvailable = isWebUsbSupported();
 
@@ -947,6 +948,23 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
                   MindTheGapps.
                 </WikiAlert>
               )}
+
+              <div className="webusb-root-callout">
+                <p className="webusb-root-callout__text">
+                  Want root for NeoBackup or modules? KernelSU-Next (LKM) and Magisk both patch{" "}
+                  <code>init_boot.img</code> cleanly without touching your kernel.
+                </p>
+                <M3eButton
+                  id="finished-open-root-btn"
+                  variant="tonal"
+                  size="small"
+                  onClick={onOpenRootGuide}
+                >
+                  <M3eIcon slot="icon" name="verified_user" />
+                  Rooting Guide
+                  <M3eIcon slot="trailing-icon" name="arrow_forward" />
+                </M3eButton>
+              </div>
             </div>
           ) : (
             <>

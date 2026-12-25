@@ -1670,6 +1670,27 @@ main {
   color: var(--md-sys-color-on-surface-variant);
 }
 
+.webusb-root-callout {
+  margin-top: 8px;
+  width: 100%;
+  max-width: 540px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--hairline);
+  background-color: var(--md-sys-color-surface-container);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.webusb-root-callout__text {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.52;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
 .webusb-armed-item {
   display: flex;
   align-items: center;
