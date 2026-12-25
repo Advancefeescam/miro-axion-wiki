@@ -229,10 +229,19 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
     if (!pkg || !deviceInfo || pkg.missingCritical.length > 0 || !wipeConfirmed) return;
     setErrorMsg(null);
     setRebootSent(null);
-    setStage("bootloader");
 
     try {
       const session = getSession();
+      if (deviceInfo.isUserspace) {
+        // Device is already in fastbootd (e.g. resuming after Phase 1 already flashed bootloader images)
+        setStage("super");
+        appendLog("Device is already in fastbootd. Running Phase 2 (super partitions + wipe)...");
+        await session.runFastbootdPhase(pkg, handleProgress, appendLog);
+        setStage("complete");
+        return;
+      }
+
+      setStage("bootloader");
       const autoReconnected = await session.runBootloaderPhase(pkg, handleProgress, appendLog);
       if (autoReconnected) {
         await session.runFastbootdPhase(pkg, handleProgress, appendLog);
@@ -957,7 +966,11 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
                     onClick={() => void handleStartFlash()}
                   >
                     <M3eIcon slot="icon" name="bolt" />
-                    {isBusy ? "Flashing…" : "Install AxionOS v2.9"}
+                    {isBusy
+                      ? "Flashing…"
+                      : deviceInfo?.isUserspace
+                        ? "Resume Phase 2 in fastbootd"
+                        : "Install AxionOS v2.9"}
                   </M3eButton>
                 )}
               </div>

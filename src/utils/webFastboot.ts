@@ -395,6 +395,11 @@ export function formatWebUsbError(error: unknown): string {
   if (error instanceof UsbError) {
     return error.message;
   }
+  if (typeof ProgressEvent !== "undefined" && error instanceof ProgressEvent) {
+    const targetErr = (error.target as { error?: unknown } | null)?.error;
+    if (targetErr) return formatWebUsbError(targetErr);
+    return `Browser stream error (${error.type || "unknown"}).`;
+  }
   if (error instanceof DOMException) {
     if (error.name === "NotFoundError") {
       return "No Fastboot device was selected. Put your POCO F7 Ultra into Fastboot mode (Volume Down + Power) and try again.";
@@ -413,7 +418,114 @@ export function formatWebUsbError(error: unknown): string {
   if (error instanceof Error) {
     return error.message;
   }
+  if (error === undefined || error === null) {
+    return "Unexpected browser memory or USB stream error. Try again or reload the page.";
+  }
   return String(error);
+}
+
+/**
+ * Streams a large raw partition image directly from a zip.js Entry into Fastboot
+ * in 128 MiB sparse slices without ever buffering the full multi-GB image in RAM.
+ * Avoids Chromium's ~2 GB single-Blob allocation limit on 3.4 GB odm.img files.
+ */
+async function streamZipEntryToFastboot(
+  device: FastbootDevice,
+  item: PartitionEntryInfo,
+  maxDownloadSize: number,
+  onProgress: (fraction: number) => void,
+  onLog: (line: string) => void,
+): Promise<void> {
+  const entry = item.entry;
+  if (!("getData" in entry) || typeof entry.getData !== "function") {
+    throw new Error(`Archive entry ${item.filename} cannot be read.`);
+  }
+
+  let targetPart = item.partition;
+  if ((await device.getVariable(`has-slot:${item.partition}`)) === "yes") {
+    const slot = (await device.getVariable("current-slot")) ?? "a";
+    targetPart = `${item.partition}_${slot}`;
+  }
+
+  const totalBlocks = Math.ceil(item.sizeBytes / SPARSE_BLOCK_SIZE);
+  const totalBytes = totalBlocks * SPARSE_BLOCK_SIZE;
+
+  if ((await device.getVariable(`is-logical:${targetPart}`)) === "yes") {
+    onLog(`Resizing logical partition ${targetPart} to ${formatBytes(totalBytes)}`);
+    await device.runCommand(`resize-logical-partition:${targetPart}:0`);
+    await device.runCommand(`resize-logical-partition:${targetPart}:${totalBytes}`);
+  }
+
+  const safePayloadCap = Math.min(maxDownloadSize, STREAM_SLICE_CAP);
+  const maxRawChunkBytes =
+    Math.floor(
+      (safePayloadCap - SPARSE_HEADER_SIZE - SPARSE_CHUNK_HEADER_SIZE * 3) / SPARSE_BLOCK_SIZE,
+    ) * SPARSE_BLOCK_SIZE;
+
+  const totalSlices = Math.ceil(item.sizeBytes / maxRawChunkBytes);
+  onLog(
+    `Streaming ${targetPart} (${formatBytes(item.sizeBytes)}) directly from ZIP in ${totalSlices} sparse chunks`,
+  );
+
+  // Single reusable 128 MiB staging buffer keeps peak browser RAM flat even for 3.5+ GB odm.img
+  const staging = new Uint8Array(maxRawChunkBytes);
+  let stagedLen = 0;
+  let bytesFlushed = 0;
+  let sliceIdx = 0;
+  let checkedMagic = false;
+
+  const flushStaging = async () => {
+    if (stagedLen === 0) return;
+
+    if (!checkedMagic && stagedLen >= 4) {
+      checkedMagic = true;
+      const magic = new DataView(staging.buffer, staging.byteOffset, 4).getUint32(0, true);
+      if (magic === SPARSE_MAGIC) {
+        throw new Error(
+          `${item.filename} is pre-sparsed and larger than ${formatBytes(STREAM_SLICE_CAP)}, which is not expected for raw miro fastboot packages.`,
+        );
+      }
+    }
+
+    const startBlock = bytesFlushed / SPARSE_BLOCK_SIZE;
+    const sliceView = staging.subarray(0, stagedLen);
+    const sparseSlice = buildSparseSlice(sliceView, totalBlocks, startBlock);
+
+    const baseOffset = bytesFlushed;
+    const sliceLen = stagedLen;
+    await device.upload(targetPart, sparseSlice, (chunkProgress) => {
+      onProgress(Math.min(1, (baseOffset + chunkProgress * sliceLen) / item.sizeBytes));
+    });
+    await device.runCommand(`flash:${targetPart}`);
+
+    bytesFlushed += stagedLen;
+    stagedLen = 0;
+    sliceIdx++;
+    onProgress(Math.min(1, bytesFlushed / item.sizeBytes));
+    onLog(`  [${targetPart}] chunk ${sliceIdx}/${totalSlices} written`);
+  };
+
+  const writable = new WritableStream<Uint8Array>({
+    async write(chunk) {
+      let offset = 0;
+      while (offset < chunk.byteLength) {
+        const space = maxRawChunkBytes - stagedLen;
+        const take = Math.min(space, chunk.byteLength - offset);
+        staging.set(chunk.subarray(offset, offset + take), stagedLen);
+        stagedLen += take;
+        offset += take;
+
+        if (stagedLen === maxRawChunkBytes) {
+          await flushStaging();
+        }
+      }
+    },
+    async close() {
+      await flushStaging();
+    },
+  });
+
+  await entry.getData(writable);
 }
 
 /**
@@ -682,36 +794,56 @@ export class MiroFastbootSession {
     }
 
     for (const item of pkg.dynamicEntries) {
-      onLog(`Unpacking ${item.filename} (${formatBytes(item.sizeBytes)})...`);
-      const blob = await this.extractEntry(item, (p) => {
-        onProgress({
-          stage: "super",
-          partition: item.partition,
-          action: "unpack",
-          stepProgress: p * 0.25,
-          overallProgress: (completed + p * 0.25) / totalSteps,
-          message: `Reading ${item.partition}.img`,
-        });
-      });
-
-      onLog(`Flashing logical partition ${item.partition}...`);
-      await flashBlobSafe(
-        this.device,
-        item.partition,
-        blob,
-        maxDl,
-        (p) => {
+      if (item.sizeBytes > STREAM_SLICE_CAP) {
+        // Stream directly from ZIP -> 128 MiB sparse slices -> USB (zero multi-GB Blob RAM)
+        await streamZipEntryToFastboot(
+          this.device,
+          item,
+          maxDl,
+          (p) => {
+            onProgress({
+              stage: "super",
+              partition: item.partition,
+              action: "flash",
+              stepProgress: p,
+              overallProgress: (completed + p) / totalSteps,
+              message: `Streaming ${item.partition} (${formatBytes(item.sizeBytes)})`,
+            });
+          },
+          onLog,
+        );
+      } else {
+        onLog(`Unpacking ${item.filename} (${formatBytes(item.sizeBytes)})...`);
+        const blob = await this.extractEntry(item, (p) => {
           onProgress({
             stage: "super",
             partition: item.partition,
-            action: "flash",
-            stepProgress: 0.25 + p * 0.75,
-            overallProgress: (completed + 0.25 + p * 0.75) / totalSteps,
-            message: `Writing ${item.partition}`,
+            action: "unpack",
+            stepProgress: p * 0.25,
+            overallProgress: (completed + p * 0.25) / totalSteps,
+            message: `Reading ${item.partition}.img`,
           });
-        },
-        onLog,
-      );
+        });
+
+        onLog(`Flashing logical partition ${item.partition}...`);
+        await flashBlobSafe(
+          this.device,
+          item.partition,
+          blob,
+          maxDl,
+          (p) => {
+            onProgress({
+              stage: "super",
+              partition: item.partition,
+              action: "flash",
+              stepProgress: 0.25 + p * 0.75,
+              overallProgress: (completed + 0.25 + p * 0.75) / totalSteps,
+              message: `Writing ${item.partition}`,
+            });
+          },
+          onLog,
+        );
+      }
 
       completed++;
       onLog(`Finished ${item.partition}.`);
