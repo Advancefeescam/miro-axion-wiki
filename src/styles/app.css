@@ -1623,6 +1623,53 @@ main {
   gap: 10px;
 }
 
+.webusb-finished-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 20px 12px 10px;
+}
+
+.webusb-finished-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--alert-tip-bg);
+  color: var(--alert-tip-fg);
+}
+
+.webusb-finished-icon m3e-icon {
+  font-size: 34px;
+}
+
+.webusb-finished-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 52ch;
+}
+
+.webusb-finished-title {
+  margin: 4px 0 0;
+  font-size: clamp(1.35rem, 2.5vw, 1.7rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--md-sys-color-on-surface);
+}
+
+.webusb-finished-note {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.56;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
 .webusb-armed-item {
   display: flex;
   align-items: center;

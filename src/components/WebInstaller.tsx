@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import confetti from "canvas-confetti";
 import { M3eButton } from "@m3e/react/button";
 import { M3eIcon } from "@m3e/react/icon";
 import { BrandIcon, type BrandIconName } from "./BrandMarks";
@@ -52,6 +53,49 @@ const STAGE_ORDER: Array<{ id: FlashStage; label: string }> = [
   { id: "wiping", label: "4. Wipe" },
 ];
 
+const COMPLETION_MESSAGES = [
+  "Fresh Android 16, zero bloatware. Enjoy the Snapdragon 8 Elite without the MIUI baggage.",
+  "All partitions written cleanly. Not a single terminal window was harmed during this install.",
+  "Clean slate installed. Future updates will show up in Settings > System > Updater.",
+  "Your POCO F7 Ultra is ready. Go test that 50 MP telephoto and ultrasonic fingerprint.",
+  "Flash complete. First boot takes about 30 seconds while Android sets up fresh keys.",
+  "Welcome to AxionOS v2.9 NOESIS. Same hardware, much quieter software.",
+];
+
+const GAPPS_COMPLETION_MESSAGES = [
+  "AxionOS v2.9 is flashed cleanly. One quick recovery sideload for MindTheGapps and you are all set.",
+  "Base ROM written cleanly. Reboot to Recovery next to drop in MindTheGapps.",
+  "All system partitions are in place. Head to Step 4 to sideload MindTheGapps before first boot.",
+];
+
+function fireCelebrationConfetti(): void {
+  if (typeof window === "undefined") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const colors = ["#E8B08B", "#F0C649", "#63C78A", "#F4EDE6", "#A8C7FA"];
+  const common = {
+    useWorker: false,
+    colors,
+    disableForReducedMotion: true,
+    zIndex: 1200,
+  };
+
+  void confetti({
+    ...common,
+    particleCount: 68,
+    spread: 68,
+    startVelocity: 38,
+    origin: { x: 0.25, y: 0.62 },
+  });
+  void confetti({
+    ...common,
+    particleCount: 68,
+    spread: 68,
+    startVelocity: 38,
+    origin: { x: 0.75, y: 0.62 },
+  });
+}
+
 function stageRank(stage: FlashStage): number {
   switch (stage) {
     case "bootloader":
@@ -98,6 +142,19 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
   const [logsOpen, setLogsOpen] = useState(false);
   const [rebootSent, setRebootSent] = useState<"system" | "recovery" | null>(null);
   const [wizardStep, setWizardStep] = useState<number>(1);
+  const [completionNote, setCompletionNote] = useState<string>("");
+  const celebratedRef = useRef(false);
+
+  useEffect(() => {
+    if (stage === "complete" && !celebratedRef.current) {
+      celebratedRef.current = true;
+      const pool = isGapps ? GAPPS_COMPLETION_MESSAGES : COMPLETION_MESSAGES;
+      setCompletionNote(pool[Math.floor(Math.random() * pool.length)] ?? pool[0]);
+      fireCelebrationConfetti();
+    } else if (stage !== "complete") {
+      celebratedRef.current = false;
+    }
+  }, [isGapps, stage]);
 
   useEffect(() => {
     return () => {
@@ -725,166 +782,30 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
         </section>
       )}
 
-      {/* Step 3: Clean flash & live progress */}
+      {/* Step 3: Clean flash & live progress (switches cleanly into Finished screen when complete) */}
       {safeWizardStep === 3 && (
         <section className="webusb-step-card" aria-labelledby="wu-step-3">
-          <div className="webusb-step-card__head">
-            <span className="webusb-step-num">3</span>
-            <div>
-              <h2 id="wu-step-3" className="webusb-step-title">
-                Flash AxionOS v2.9
-              </h2>
-              <p className="webusb-step-desc">
-                Flashes bootloader images (with verity disabled on vbmeta), reboots into{" "}
-                <code>fastbootd</code> to update <code>super</code>, then erases{" "}
-                <code>userdata</code> and <code>metadata</code>.
-              </p>
-            </div>
-          </div>
-
-          {/* Compact armed readiness summary */}
-          <div className="webusb-armed-grid">
-            <div className={`webusb-armed-item ${pkgReady ? "webusb-armed-item--ok" : ""}`}>
-              <div className="webusb-armed-item__left">
-                <M3eIcon name={pkgReady ? "check_circle" : "folder_zip"} />
-                <div className="webusb-armed-item__text">
-                  <strong translate="no">{pkg ? pkg.fileName : "No package loaded"}</strong>
-                  <span>
-                    {pkgReady && pkg
-                      ? `${formatBytes(pkg.fileSizeBytes)} · ${pkg.bootloaderEntries.length + pkg.dynamicEntries.length} images`
-                      : "Load *-fastboot.zip in Step 1"}
-                  </span>
-                </div>
-              </div>
-              {!pkgReady && !lockedToFlashStep && (
-                <M3eButton variant="text" size="extra-small" onClick={() => goToWebStep(1)}>
-                  Load
-                </M3eButton>
-              )}
-            </div>
-
-            <div className={`webusb-armed-item ${deviceReady ? "webusb-armed-item--ok" : ""}`}>
-              <div className="webusb-armed-item__left">
-                <M3eIcon name={deviceReady ? "verified_user" : "usb"} />
-                <div className="webusb-armed-item__text">
-                  <strong translate="no">
-                    {deviceInfo ? `${deviceInfo.product} (${deviceInfo.serialno})` : "No device connected"}
-                  </strong>
-                  <span>
-                    {deviceInfo
-                      ? `unlocked: ${deviceInfo.unlocked} · slot ${deviceInfo.currentSlot} · ${deviceInfo.isUserspace ? "fastbootd" : "bootloader"}`
-                      : "Connect in Step 2"}
-                  </span>
-                </div>
-              </div>
-              {!deviceReady && !lockedToFlashStep && (
-                <M3eButton variant="text" size="extra-small" onClick={() => goToWebStep(2)}>
-                  Connect
-                </M3eButton>
-              )}
-            </div>
-          </div>
-
-          <label className="webusb-confirm-check">
-            <input
-              id="confirm-wipe-checkbox"
-              type="checkbox"
-              checked={wipeConfirmed}
-              disabled={isBusy}
-              onChange={(e) => setWipeConfirmed(e.target.checked)}
-            />
-            <span>
-              I have backed up my files and understand that clean flashing erases{" "}
-              <code>userdata</code> and <code>metadata</code>.
-            </span>
-          </label>
-
-          <div className="webusb-flash-actions">
-            {stage === "waiting-fastbootd" ? (
-              <M3eButton
-                id="reconnect-fastbootd-btn"
-                variant="filled"
-                size="medium"
-                disabled={connecting}
-                onClick={() => void handleReconnectFastbootd()}
-              >
-                <M3eIcon slot="icon" name="usb" />
-                {connecting ? "Connecting…" : "Reconnect in fastbootd"}
-              </M3eButton>
-            ) : (
-              <M3eButton
-                id="start-flash-btn"
-                variant="filled"
-                size="medium"
-                disabled={!canFlash}
-                onClick={() => void handleStartFlash()}
-              >
-                <M3eIcon slot="icon" name="bolt" />
-                {isBusy ? "Flashing…" : "Install AxionOS v2.9"}
-              </M3eButton>
-            )}
-          </div>
-
-          {stage !== "idle" && (
-            <div className="webusb-progress-panel" aria-live="polite">
-              <div className="webusb-stage-pills">
-                {STAGE_ORDER.map((item, idx) => {
-                  const rank = stageRank(stage);
-                  const stateClass =
-                    rank > idx
-                      ? "stage-pill--done"
-                      : rank === idx
-                        ? "stage-pill--active"
-                        : "";
-                  return (
-                    <span key={item.id} className={`stage-pill ${stateClass}`}>
-                      {item.label}
-                    </span>
-                  );
-                })}
-              </div>
-
-              {progress && (
-                <div className="webusb-bars">
-                  <div className="webusb-bar-meta">
-                    <span>{progress.message}</span>
-                    <span className="mono">{Math.round(progress.overallProgress * 100)}%</span>
-                  </div>
-                  <div
-                    className="progress-track"
-                    role="progressbar"
-                    aria-valuenow={Math.round(progress.overallProgress * 100)}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                  >
-                    <div
-                      className="progress-track__fill"
-                      style={{ width: `${Math.round(progress.overallProgress * 100)}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {stage === "waiting-fastbootd" && (
-                <WikiAlert tone="important" prefix="Next step:">
-                  Wait until the phone displays the <strong>fastbootd</strong> screen, then click{" "}
-                  <strong>Reconnect in fastbootd</strong> above to continue writing the system
-                  partitions.
-                </WikiAlert>
-              )}
-            </div>
-          )}
-
-          {/* Completion actions tailored to selected profile */}
-          {stage === "complete" && (
-            <div className="webusb-complete-box">
-              <div className="webusb-validation webusb-validation--ok">
+          {stage === "complete" ? (
+            <div className="webusb-finished-hero">
+              <div className="webusb-finished-icon" aria-hidden="true">
                 <M3eIcon name="check_circle" />
-                <strong>
-                  {isGapps
-                    ? "AxionOS v2.9 installed. Reboot to Recovery to sideload MindTheGapps:"
-                    : "Installation complete. Reboot into AxionOS v2.9:"}
-                </strong>
+              </div>
+
+              <div className="webusb-finished-copy">
+                <span className="webusb-status-pill webusb-status-pill--ready">
+                  <M3eIcon name="verified" />
+                  {isPrivacy
+                    ? "Privacy installed"
+                    : isGapps
+                      ? "Base ROM installed"
+                      : "Pure Vanilla installed"}
+                </span>
+                <h2 id="wu-step-3" className="webusb-finished-title">
+                  {isGapps ? "AxionOS v2.9 ready for MindTheGapps" : "AxionOS v2.9 is installed"}
+                </h2>
+                <p className="webusb-finished-note">
+                  {completionNote || COMPLETION_MESSAGES[0]}
+                </p>
               </div>
 
               <div className="webusb-complete-actions">
@@ -909,7 +830,7 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
                       onClick={() => void handleRebootSystem()}
                     >
                       <M3eIcon slot="icon" name="restart_alt" />
-                      Reboot to AxionOS
+                      Reboot to AxionOS without GApps
                     </M3eButton>
                   </>
                 ) : (
@@ -926,12 +847,171 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
               </div>
 
               {rebootSent === "system" && (
-                <p className="wiki-muted">
-                  Reboot command sent. First boot takes around 20 to 40 seconds. You can safely
-                  unplug the USB cable once the boot animation starts.
-                </p>
+                <WikiAlert tone="tip" prefix="Rebooting:">
+                  Reboot command sent. First boot takes around 20 to 40 seconds while Android
+                  creates fresh encryption keys. You can unplug the USB cable once the boot
+                  animation starts.
+                </WikiAlert>
+              )}
+
+              {rebootSent === "recovery" && isGapps && (
+                <WikiAlert tone="note" prefix="Rebooting to Recovery:">
+                  Your phone is entering Axion Recovery. Continue to Step 4 below to sideload
+                  MindTheGapps.
+                </WikiAlert>
               )}
             </div>
+          ) : (
+            <>
+              <div className="webusb-step-card__head">
+                <span className="webusb-step-num">3</span>
+                <div>
+                  <h2 id="wu-step-3" className="webusb-step-title">
+                    Flash AxionOS v2.9
+                  </h2>
+                  <p className="webusb-step-desc">
+                    Flashes bootloader images (with verity disabled on vbmeta), reboots into{" "}
+                    <code>fastbootd</code> to update <code>super</code>, then erases{" "}
+                    <code>userdata</code> and <code>metadata</code>.
+                  </p>
+                </div>
+              </div>
+
+              {/* Compact armed readiness summary */}
+              <div className="webusb-armed-grid">
+                <div className={`webusb-armed-item ${pkgReady ? "webusb-armed-item--ok" : ""}`}>
+                  <div className="webusb-armed-item__left">
+                    <M3eIcon name={pkgReady ? "check_circle" : "folder_zip"} />
+                    <div className="webusb-armed-item__text">
+                      <strong translate="no">{pkg ? pkg.fileName : "No package loaded"}</strong>
+                      <span>
+                        {pkgReady && pkg
+                          ? `${formatBytes(pkg.fileSizeBytes)} · ${pkg.bootloaderEntries.length + pkg.dynamicEntries.length} images`
+                          : "Load *-fastboot.zip in Step 1"}
+                      </span>
+                    </div>
+                  </div>
+                  {!pkgReady && !lockedToFlashStep && (
+                    <M3eButton variant="text" size="extra-small" onClick={() => goToWebStep(1)}>
+                      Load
+                    </M3eButton>
+                  )}
+                </div>
+
+                <div className={`webusb-armed-item ${deviceReady ? "webusb-armed-item--ok" : ""}`}>
+                  <div className="webusb-armed-item__left">
+                    <M3eIcon name={deviceReady ? "verified_user" : "usb"} />
+                    <div className="webusb-armed-item__text">
+                      <strong translate="no">
+                        {deviceInfo
+                          ? `${deviceInfo.product} (${deviceInfo.serialno})`
+                          : "No device connected"}
+                      </strong>
+                      <span>
+                        {deviceInfo
+                          ? `unlocked: ${deviceInfo.unlocked} · slot ${deviceInfo.currentSlot} · ${deviceInfo.isUserspace ? "fastbootd" : "bootloader"}`
+                          : "Connect in Step 2"}
+                      </span>
+                    </div>
+                  </div>
+                  {!deviceReady && !lockedToFlashStep && (
+                    <M3eButton variant="text" size="extra-small" onClick={() => goToWebStep(2)}>
+                      Connect
+                    </M3eButton>
+                  )}
+                </div>
+              </div>
+
+              <label className="webusb-confirm-check">
+                <input
+                  id="confirm-wipe-checkbox"
+                  type="checkbox"
+                  checked={wipeConfirmed}
+                  disabled={isBusy}
+                  onChange={(e) => setWipeConfirmed(e.target.checked)}
+                />
+                <span>
+                  I have backed up my files and understand that clean flashing erases{" "}
+                  <code>userdata</code> and <code>metadata</code>.
+                </span>
+              </label>
+
+              <div className="webusb-flash-actions">
+                {stage === "waiting-fastbootd" ? (
+                  <M3eButton
+                    id="reconnect-fastbootd-btn"
+                    variant="filled"
+                    size="medium"
+                    disabled={connecting}
+                    onClick={() => void handleReconnectFastbootd()}
+                  >
+                    <M3eIcon slot="icon" name="usb" />
+                    {connecting ? "Connecting…" : "Reconnect in fastbootd"}
+                  </M3eButton>
+                ) : (
+                  <M3eButton
+                    id="start-flash-btn"
+                    variant="filled"
+                    size="medium"
+                    disabled={!canFlash}
+                    onClick={() => void handleStartFlash()}
+                  >
+                    <M3eIcon slot="icon" name="bolt" />
+                    {isBusy ? "Flashing…" : "Install AxionOS v2.9"}
+                  </M3eButton>
+                )}
+              </div>
+
+              {stage !== "idle" && (
+                <div className="webusb-progress-panel" aria-live="polite">
+                  <div className="webusb-stage-pills">
+                    {STAGE_ORDER.map((item, idx) => {
+                      const rank = stageRank(stage);
+                      const stateClass =
+                        rank > idx
+                          ? "stage-pill--done"
+                          : rank === idx
+                            ? "stage-pill--active"
+                            : "";
+                      return (
+                        <span key={item.id} className={`stage-pill ${stateClass}`}>
+                          {item.label}
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  {progress && (
+                    <div className="webusb-bars">
+                      <div className="webusb-bar-meta">
+                        <span>{progress.message}</span>
+                        <span className="mono">{Math.round(progress.overallProgress * 100)}%</span>
+                      </div>
+                      <div
+                        className="progress-track"
+                        role="progressbar"
+                        aria-valuenow={Math.round(progress.overallProgress * 100)}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                      >
+                        <div
+                          className="progress-track__fill"
+                          style={{ width: `${Math.round(progress.overallProgress * 100)}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {stage === "waiting-fastbootd" && (
+                    <WikiAlert tone="important" prefix="Next step:">
+                      Wait until the phone displays the <strong>fastbootd</strong> screen, then
+                      click <strong>Reconnect in fastbootd</strong> above to continue writing the
+                      system partitions.
+                    </WikiAlert>
+                  )}
+                </div>
+              )}
+            </>
           )}
 
           {/* Collapsible live console log */}
@@ -966,7 +1046,7 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
 
           <div className="wizard-pager">
             <div>
-              {!lockedToFlashStep && (
+              {!lockedToFlashStep && stage !== "complete" && (
                 <M3eButton
                   id="webusb-prev-2"
                   variant="text"
@@ -996,7 +1076,7 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
         </section>
       )}
 
-      {/* Step 4 (Vanilla + Google Apps only): Sideload MindTheGapps */}
+      {/* Step 4 (Vanilla + Google Apps only): Guided MindTheGapps sideload */}
       {isGapps && safeWizardStep === 4 && (
         <section className="webusb-step-card" aria-labelledby="wu-step-4">
           <div className="webusb-step-card__head">
@@ -1006,11 +1086,71 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
                 Sideload MindTheGapps in Recovery
               </h2>
               <p className="webusb-step-desc">
-                After Step 3 completes, boot into Axion Recovery, navigate with the Volume and Power
-                keys to <strong>Apply update &gt; Apply from ADB</strong>, and run one command:
+                MindTheGapps installs minimal Google Play Services, Play Store, and RCS on top of
+                Vanilla AxionOS before first boot. Because Recovery uses ADB sideload rather than
+                Fastboot, run one command from your computer.
               </p>
             </div>
           </div>
+
+          <div className="download-req-list">
+            <div className="download-req-row">
+              <div className="download-req-row__info">
+                <strong>MindTheGapps (Android 16 ARM64)</strong>
+                <span className="download-req-row__meta">
+                  <code translate="no">{gapps.recommendedPackage}</code> · Required for Play Store
+                  and banking apps
+                </span>
+              </div>
+              <M3eButton
+                id="webusb-step4-dl-gapps"
+                variant="tonal"
+                size="small"
+                href={gapps.wikiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <M3eIcon slot="icon" name="open_in_new" />
+                Download GApps
+              </M3eButton>
+            </div>
+          </div>
+
+          {stage === "complete" && rebootSent !== "recovery" && (
+            <div className="webusb-flash-actions">
+              <M3eButton
+                id="step4-reboot-recovery-btn"
+                variant="filled"
+                size="small"
+                onClick={() => void handleRebootRecovery()}
+              >
+                <M3eIcon slot="icon" name="restart_alt" />
+                Reboot phone to Recovery now
+              </M3eButton>
+            </div>
+          )}
+
+          <ol className="wiki-list">
+            <li>
+              <strong>Enter ADB sideload mode on your phone:</strong> In Axion Recovery, use{" "}
+              <kbd>Volume Down</kbd> and <kbd>Power</kbd> to select{" "}
+              <strong>Apply update &gt; Apply from ADB</strong>.
+            </li>
+            <li>
+              <strong>Open a terminal</strong> in the folder containing your downloaded{" "}
+              <code>{gapps.filenamePattern}</code> (tip: you can type <code>adb -d sideload </code>{" "}
+              and drag the ZIP file straight into the terminal window).
+            </li>
+            <li>
+              <strong>Run the sideload command below.</strong> When Recovery shows the expected
+              unsigned-package warning for third-party GApps, highlight <strong>Yes</strong> and
+              press <kbd>Power</kbd>.
+            </li>
+            <li>
+              <strong>Reboot to Android:</strong> Return to the main Recovery menu and select{" "}
+              <strong>Reboot system now</strong>.
+            </li>
+          </ol>
 
           <CodeBlock
             label="Sideload MindTheGapps"
@@ -1018,11 +1158,11 @@ export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
             copyMessage="Copied MindTheGapps sideload command"
           />
 
-          <p className="wiki-muted">
-            Accept the expected unsigned package prompt with <strong>Yes</strong>, then select{" "}
-            <strong>Reboot system now</strong>. MindTheGapps includes an <code>addon.d</code>{" "}
-            script so future OTA updates preserve Google apps automatically.
-          </p>
+          <WikiAlert tone="tip" prefix="OTA survival:">
+            MindTheGapps includes an <code>addon.d</code> survival script. Future AxionOS OTA
+            updates installed via <strong>Settings &gt; System &gt; Updater</strong> keep Google
+            apps intact automatically.
+          </WikiAlert>
 
           <div className="wizard-pager">
             <div>
