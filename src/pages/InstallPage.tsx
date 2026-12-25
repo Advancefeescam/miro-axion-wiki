@@ -141,6 +141,9 @@ export function InstallPage({
     downloads[0];
   const bootImagesArtifact =
     downloads.find((d) => d.id === "boot-images") ?? downloads[downloads.length - 1];
+  const flavorBootImagesUrl = isPrivacy
+    ? "https://drive.google.com/drive/folders/1UkxYcZCuBeTfkE_K_oqq-WGJP77Nz0iM"
+    : "https://drive.google.com/drive/folders/1-PLchsiYrEdISOVM5ufgeX6-1ZweNIRy";
   const otaUrl = isPrivacy ? rom.otaPrivacyUrl : rom.otaVanillaUrl;
 
   const cliSteps = isGapps
@@ -315,12 +318,12 @@ export function InstallPage({
                         {bootImagesArtifact.size}
                       </span>
                     </div>
-                    {bootImagesArtifact.url ? (
+                    {flavorBootImagesUrl ? (
                       <M3eButton
                         id="cli-dl-images"
                         variant="outlined"
                         size="small"
-                        href={bootImagesArtifact.url}
+                        href={flavorBootImagesUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                       >

@@ -294,9 +294,9 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       summary:
         "Complete WebUSB / fastboot package with standard AOSP WebView and network defaults. Use directly with the Web Installer (MindTheGapps can be sideloaded right after).",
       filename: "axion-2.9-NOESIS-20261225-UNOFFICIAL-VANILLA-miro-fastboot.zip",
-      size: "~4.3 GB (building)",
-      sha256: "Published once the signed user build finishes",
-      url: null,
+      size: "4.36 GB",
+      sha256: "09b6c1706296dccc97788b66e19bcdec3c569a5a58ed8bf6d4f9a3e6d6ff9011",
+      url: "https://drive.google.com/uc?export=download&id=10Y5lKIK9YJRxXHG7XQ1_FJzuycm1HXTH",
     },
     {
       id: "axion-privacy",
@@ -316,20 +316,20 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       summary:
         "Recovery sideload / OTA archive with stock MiuiCamera and standard AOSP network and WebView defaults. Ideal base for sideloading MindTheGapps.",
       filename: "axion-2.9-NOESIS-20261225-UNOFFICIAL-VANILLA-miro.zip",
-      size: "~3.6 GB (building)",
-      sha256: "Published once the signed user build finishes",
-      url: null,
+      size: "3.66 GB",
+      sha256: "e69761b68b4435f9d5c5752d2ea079998319907b72a15cff0831850da5b1d2e5",
+      url: "https://drive.google.com/uc?export=download&id=1wFgL3BDu5apCyge0iEJXuKPbWyCHGlf4",
     },
     {
       id: "boot-images",
       flavor: "images",
       label: "Fastboot Boot & Recovery Images (Manual CLI)",
       summary:
-        "Standalone boot.img, init_boot.img, vendor_boot.img, dtbo.img, vbmeta.img, vbmeta_system.img, and recovery.img for manual CLI installation.",
+        "Standalone boot.img, init_boot.img, vendor_boot.img, dtbo.img, vbmeta.img, vbmeta_system.img, and recovery.img for manual CLI installation (Privacy and Vanilla folders).",
       filename: "boot.img, init_boot.img, vendor_boot.img, dtbo.img, vbmeta*.img, recovery.img",
-      size: "317 MB total",
+      size: "317 MB per flavor",
       sha256: "Included in SHA256SUMS.txt",
-      url: "https://drive.google.com/drive/folders/1UkxYcZCuBeTfkE_K_oqq-WGJP77Nz0iM",
+      url: "https://drive.google.com/drive/folders/17kcV1y_x4wxtAmSvRvf-bQL8eUaQrd65",
     },
   ],
   repositories: {
