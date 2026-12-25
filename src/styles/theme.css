@@ -1,0 +1,265 @@
+/* ==========================================================================
+   AxionOS v2.9 NOESIS · miro Wiki Theme Tokens
+   Inspired by axionos.org's warm obsidian & champagne calm, paired with
+   clean wiki readability across Dark (default), Light, and OLED Black modes.
+   ========================================================================== */
+
+:root {
+  --font-sans: "Geist Variable", "Geist", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --md-sys-typescale-font-family: var(--font-sans);
+
+  --container-max: 1180px;
+  --prose-max: 760px;
+  --nav-height: 64px;
+
+  color-scheme: dark light;
+}
+
+/* Default: AxionOS Warm Obsidian Dark */
+html[data-theme-mode="dark"] {
+  --md-sys-color-background: #100d0b;
+  --md-sys-color-surface: #100d0b;
+  --md-sys-color-surface-container-lowest: #0b0908;
+  --md-sys-color-surface-container-low: #17120f;
+  --md-sys-color-surface-container: #1f1814;
+  --md-sys-color-surface-container-high: #29201b;
+  --md-sys-color-on-background: #f5f0ec;
+  --md-sys-color-on-surface: #f5f0ec;
+  --md-sys-color-on-surface-variant: #afa59d;
+  --md-sys-color-outline-variant: rgba(255, 244, 236, 0.11);
+
+  --ax-glass: rgba(34, 24, 18, 0.72);
+  --ax-glass-border: rgba(255, 242, 232, 0.11);
+  --ax-stage-glow: radial-gradient(circle at 52% 48%, rgba(232, 176, 139, 0.14), rgba(232, 176, 139, 0.03) 48%, transparent 72%);
+
+  --alert-warning-bg: #2e1718;
+  --alert-warning-fg: #f4b8bc;
+  --alert-important-bg: #2b2113;
+  --alert-important-fg: #f0d394;
+  --alert-note-bg: #15222e;
+  --alert-note-fg: #a8d2f0;
+  --alert-tip-bg: #14271c;
+  --alert-tip-fg: #a3dbb6;
+
+  --code-bg: #181310;
+  --code-inline-fg: #e8b08b;
+  --code-inline-bg: rgba(232, 176, 139, 0.11);
+  --kbd-bg: #2a221d;
+  --kbd-fg: #f5f0ec;
+  --nav-active-bg: rgba(255, 244, 236, 0.06);
+  --hairline: rgba(255, 244, 236, 0.09);
+
+  color-scheme: dark;
+}
+
+/* Warm Paper Light Mode (high-contrast daylight reading) */
+html[data-theme-mode="light"] {
+  --md-sys-color-background: #faf8f5;
+  --md-sys-color-surface: #faf8f5;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f3efe9;
+  --md-sys-color-surface-container: #ece6de;
+  --md-sys-color-surface-container-high: #e3dbd1;
+  --md-sys-color-on-background: #1c1714;
+  --md-sys-color-on-surface: #1c1714;
+  --md-sys-color-on-surface-variant: #5e544d;
+  --md-sys-color-outline-variant: #ddd5cb;
+
+  --ax-glass: rgba(250, 248, 245, 0.82);
+  --ax-glass-border: rgba(28, 23, 20, 0.1);
+  --ax-stage-glow: radial-gradient(circle at 52% 48%, rgba(166, 108, 72, 0.13), rgba(166, 108, 72, 0.03) 50%, transparent 74%);
+
+  --alert-warning-bg: #faeaea;
+  --alert-warning-fg: #6b1d1d;
+  --alert-important-bg: #fcf2dc;
+  --alert-important-fg: #694908;
+  --alert-note-bg: #e7f2fa;
+  --alert-note-fg: #154666;
+  --alert-tip-bg: #e6f4ea;
+  --alert-tip-fg: #18512c;
+
+  --code-bg: #f1ece5;
+  --code-inline-fg: #8c4820;
+  --code-inline-bg: rgba(140, 72, 32, 0.08);
+  --kbd-bg: #29231f;
+  --kbd-fg: #ffffff;
+  --nav-active-bg: rgba(28, 23, 20, 0.05);
+  --hairline: #e4ddd4;
+
+  color-scheme: light;
+}
+
+/* True #000000 OLED Black Mode */
+html[data-theme-mode="oled"] {
+  --md-sys-color-background: #000000;
+  --md-sys-color-surface: #000000;
+  --md-sys-color-surface-dim: #000000;
+  --md-sys-color-surface-container-lowest: #000000;
+  --md-sys-color-surface-container-low: #0a0908;
+  --md-sys-color-surface-container: #12100e;
+  --md-sys-color-surface-container-high: #1b1815;
+  --md-sys-color-surface-container-highest: #24201c;
+  --md-sys-color-on-background: #f5f2ef;
+  --md-sys-color-on-surface: #f5f2ef;
+  --md-sys-color-on-surface-variant: #a8a099;
+  --md-sys-color-outline-variant: rgba(255, 244, 236, 0.12);
+  --md-sys-color-inverse-surface: #221d19;
+  --md-sys-color-inverse-on-surface: #f5f2ef;
+
+  --ax-glass: rgba(14, 12, 10, 0.84);
+  --ax-glass-border: rgba(255, 244, 236, 0.12);
+  --ax-stage-glow: radial-gradient(circle at 52% 48%, rgba(232, 176, 139, 0.11), transparent 68%);
+
+  --alert-warning-bg: #241012;
+  --alert-warning-fg: #f5b8bc;
+  --alert-important-bg: #231b0b;
+  --alert-important-fg: #f0d394;
+  --alert-note-bg: #0d1c29;
+  --alert-note-fg: #a8d2f0;
+  --alert-tip-bg: #0c2115;
+  --alert-tip-fg: #a3dbb6;
+
+  --code-bg: #0d0c0b;
+  --code-inline-fg: #e8b08b;
+  --code-inline-bg: rgba(232, 176, 139, 0.12);
+  --kbd-bg: #1e1b18;
+  --kbd-fg: #f5f2ef;
+  --nav-active-bg: rgba(255, 244, 236, 0.07);
+  --hairline: rgba(255, 244, 236, 0.1);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-x: clip;
+  max-width: 100%;
+  accent-color: var(--md-sys-color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.65;
+  background-color: var(--md-sys-color-background);
+  color: var(--md-sys-color-on-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* Visually hidden utility (accessible to screen readers; revealed on focus for skip link) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 200;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a {
+  color: var(--md-sys-color-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--font-mono);
+}
+
+code {
+  font-size: 0.87em;
+  color: var(--code-inline-fg);
+  background-color: var(--code-inline-bg);
+  padding: 0.12em 0.38em;
+  border-radius: 5px;
+  word-break: break-word;
+}
+
+pre code {
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  word-break: normal;
+}
+
+kbd {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.25;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background-color: var(--kbd-bg);
+  color: var(--kbd-fg);
+  vertical-align: baseline;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin-top: 0;
+  text-wrap: balance;
+  scroll-margin-top: 84px;
+}
+
+p,
+ul,
+ol {
+  margin-top: 0;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}

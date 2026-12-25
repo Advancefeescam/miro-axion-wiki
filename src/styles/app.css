@@ -1,0 +1,2346 @@
+/* ==========================================================================
+   AxionOS v2.9 NOESIS · miro Wiki Stylesheet
+   Calm AxionOS warm obsidian craft + scannable wiki typography & structure.
+   ========================================================================== */
+
+.page-wrapper {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--md-sys-color-background);
+  color: var(--md-sys-color-on-background);
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+main {
+  flex: 1;
+}
+
+.subpage-pad {
+  padding-block: 40px 72px;
+}
+
+/* ---------- Top Navigation Bar ---------- */
+
+.wiki-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--nav-height);
+  background-color: var(--md-sys-color-background);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.wiki-navbar__inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.wiki-navbar__left {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
+}
+
+.wiki-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--md-sys-color-on-surface);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wiki-brand:hover {
+  text-decoration: none;
+}
+
+.axion-mark {
+  color: var(--md-sys-color-primary);
+  flex-shrink: 0;
+}
+
+.wiki-brand__title {
+  font-size: 1.04rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.wiki-brand__codename {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--md-sys-color-on-surface-variant);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background-color: var(--nav-active-bg);
+}
+
+.wiki-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--nav-height);
+}
+
+.wiki-nav__link {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: 14px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+  border-bottom: 2px solid transparent;
+  transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.wiki-nav__link:hover {
+  text-decoration: none;
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--nav-active-bg);
+}
+
+.wiki-nav__link--active {
+  color: var(--md-sys-color-primary);
+  border-bottom-color: var(--md-sys-color-primary);
+}
+
+.wiki-navbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.monet-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.monet-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.monet-check {
+  margin-left: auto;
+  color: var(--md-sys-color-primary);
+}
+
+.mobile-menu-wrap {
+  display: none;
+}
+
+.mobile-drawer {
+  background-color: var(--md-sys-color-surface);
+  border-bottom: 1px solid var(--hairline);
+  padding: 12px 20px 18px;
+  overscroll-behavior: contain;
+}
+
+.mobile-drawer__links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-drawer__link {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.mobile-drawer__link:hover {
+  text-decoration: none;
+  background-color: var(--nav-active-bg);
+}
+
+.mobile-drawer__link--active {
+  background-color: var(--nav-active-bg);
+  color: var(--md-sys-color-primary);
+}
+
+/* ---------- Monumental AxionOS Opening + Scroll-Choreographed 3D Showcase ---------- */
+
+.ax-opening {
+  padding-block: clamp(42px, 7vh, 74px) clamp(18px, 3vh, 32px);
+  text-align: center;
+}
+
+.ax-opening__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.ax-opening__meta {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.ax-opening__title {
+  margin: 0;
+  font-size: clamp(3rem, 7.6vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  color: var(--md-sys-color-on-surface);
+}
+
+.ax-opening__title span {
+  color: var(--md-sys-color-primary);
+}
+
+.ax-opening__lead {
+  margin: 4px 0 0;
+  font-size: clamp(1rem, 1.35vw, 1.14rem);
+  line-height: 1.6;
+  color: var(--md-sys-color-on-surface-variant);
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+
+.ax-opening__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+/* Scroll-driven storytelling stage */
+.ax-story {
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: clamp(48px, 8vh, 88px);
+}
+
+.ax-story__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.96fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: stretch;
+}
+
+.ax-story__chapters {
+  display: flex;
+  flex-direction: column;
+}
+
+.ax-chapter {
+  min-height: 70dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding-block: 44px;
+  scroll-margin-top: 96px;
+  opacity: 0.36;
+  transition: opacity 280ms ease;
+}
+
+.ax-chapter--active {
+  opacity: 1;
+}
+
+.ax-chapter__label {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--md-sys-color-primary);
+}
+
+.ax-chapter__heading {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.1vw, 2.55rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  color: var(--md-sys-color-on-surface);
+  max-width: 18ch;
+}
+
+.ax-chapter__body {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--md-sys-color-on-surface-variant);
+  max-width: 48ch;
+  text-wrap: pretty;
+}
+
+.ax-chapter__facts {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface);
+}
+
+.ax-chapter__facts li {
+  position: relative;
+  padding-left: 12px;
+}
+
+.ax-chapter__facts li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--md-sys-color-primary);
+}
+
+.ax-chapter__mobile-shot {
+  display: none;
+}
+
+/* Sticky 3D phone sculpture column */
+.ax-story__stage-col {
+  position: relative;
+  min-width: 0;
+}
+
+.ax-stage-sticky {
+  position: sticky;
+  top: calc(var(--nav-height) + 18px);
+  height: calc(100dvh - var(--nav-height) - 36px);
+  max-height: 760px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.ax-stage-canvas-wrap {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 420px;
+  border-radius: 32px;
+  background: var(--ax-stage-glow);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.poco3d-stage {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.poco3d-stage--ready {
+  opacity: 1;
+}
+
+.poco3d-stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.poco2d-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.poco2d-bezel {
+  position: relative;
+  height: 88%;
+  max-height: 500px;
+  aspect-ratio: 9 / 20;
+  border-radius: 28px;
+  padding: 6px;
+  background: #171514;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.42);
+}
+
+.poco2d-cutout {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #050506;
+  z-index: 2;
+}
+
+.poco2d-screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 22px;
+}
+
+/* Minimal finish swatches & quiet chapter dots — zero 3D control clutter */
+.ax-stage-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.ax-finish-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background-color: var(--ax-glass);
+  border: 1px solid var(--ax-glass-border);
+}
+
+.ax-swatch {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ax-swatch__dot {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 95%, transparent);
+  transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.ax-swatch:hover .ax-swatch__dot {
+  transform: scale(1.08);
+}
+
+.ax-swatch--active .ax-swatch__dot {
+  box-shadow:
+    0 0 0 2px var(--md-sys-color-surface),
+    0 0 0 4px var(--md-sys-color-primary);
+}
+
+.ax-chapter-rail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ax-rail-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--md-sys-color-outline-variant);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: width 200ms ease, background-color 200ms ease;
+}
+
+.ax-rail-dot:hover {
+  background-color: var(--md-sys-color-on-surface-variant);
+}
+
+.ax-rail-dot--active {
+  width: 24px;
+  background-color: var(--md-sys-color-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ax-chapter {
+    opacity: 1;
+    transition: none;
+  }
+
+  .ax-rail-dot,
+  .ax-swatch__dot,
+  .poco3d-stage {
+    transition: none;
+  }
+}
+
+/* ---------- Overview Documentation + Complete Specifications ---------- */
+
+.overview-main-section {
+  padding-block: 56px 80px;
+}
+
+.overview-docs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.overview-prose {
+  min-width: 0;
+}
+
+.specs-section {
+  padding-top: 48px;
+}
+
+.specs-section__head {
+  margin-bottom: 24px;
+}
+
+.specs-section__head .wiki-h2 {
+  margin-top: 0;
+  margin-bottom: 6px;
+}
+
+.specs-section__head .wiki-muted {
+  margin-bottom: 0;
+}
+
+.specs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.specs-card {
+  min-width: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background-color: var(--md-sys-color-surface-container-low);
+  overflow: hidden;
+}
+
+.specs-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--hairline);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.specs-card__title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.specs-card__sub {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.specs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.specs-table tr.specs-table__group th {
+  text-align: left;
+  padding: 14px 22px 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--md-sys-color-primary);
+  background-color: color-mix(in srgb, var(--md-sys-color-surface-container) 55%, transparent);
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.specs-table tbody tr:first-child.specs-table__group th {
+  border-top: 0;
+}
+
+.specs-table th[scope="row"],
+.specs-table td {
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+  text-align: left;
+}
+
+.specs-table tbody tr:last-child th,
+.specs-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.specs-table th[scope="row"] {
+  width: 34%;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+  padding-right: 14px;
+}
+
+.specs-table td {
+  color: var(--md-sys-color-on-surface-variant);
+  overflow-wrap: break-word;
+}
+
+.specs-table--compact th[scope="row"] {
+  width: 38%;
+}
+
+/* ---------- Common Wiki Typography & Components ---------- */
+
+.wiki-single-col {
+  max-width: 920px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--md-sys-color-primary);
+  margin-bottom: 18px;
+}
+
+.back-link m3e-icon {
+  font-size: 18px;
+}
+
+.wiki-title {
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: var(--md-sys-color-on-surface);
+  margin-bottom: 8px;
+}
+
+.wiki-codename {
+  font-size: 0.96rem;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-bottom: 24px;
+}
+
+.wiki-h2 {
+  font-size: clamp(1.36rem, 2.1vw, 1.68rem);
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.015em;
+  color: var(--md-sys-color-on-surface);
+  margin: 36px 0 12px;
+}
+
+.wiki-h2:first-child {
+  margin-top: 0;
+}
+
+.wiki-h3 {
+  font-size: 1.04rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+  margin: 22px 0 10px;
+}
+
+.wiki-lead {
+  font-size: 1.02rem;
+  color: var(--md-sys-color-on-surface-variant);
+  max-width: 68ch;
+  margin-bottom: 24px;
+}
+
+.wiki-list {
+  padding-left: 22px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 68ch;
+}
+
+.wiki-list li {
+  color: var(--md-sys-color-on-surface);
+}
+
+.wiki-muted {
+  color: var(--md-sys-color-on-surface-variant);
+  max-width: 68ch;
+}
+
+.boot-mode-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.boot-mode-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* ---------- Alerts ---------- */
+
+.wiki-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  margin-block: 18px;
+  font-size: 0.94rem;
+  line-height: 1.58;
+}
+
+.wiki-alert m3e-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.wiki-alert__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.wiki-alert__prefix {
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.wiki-alert--warning {
+  background-color: var(--alert-warning-bg);
+  color: var(--alert-warning-fg);
+}
+
+.wiki-alert--important {
+  background-color: var(--alert-important-bg);
+  color: var(--alert-important-fg);
+}
+
+.wiki-alert--note {
+  background-color: var(--alert-note-bg);
+  color: var(--alert-note-fg);
+}
+
+.wiki-alert--tip {
+  background-color: var(--alert-tip-bg);
+  color: var(--alert-tip-fg);
+}
+
+.wiki-alert code {
+  color: inherit;
+  background-color: rgba(128, 128, 128, 0.16);
+}
+
+.wiki-alert a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* ---------- Code Wells ---------- */
+
+.code-well {
+  position: relative;
+  background-color: var(--code-bg);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  margin-block: 16px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.code-well__copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  background-color: var(--code-bg);
+  border-radius: 8px;
+}
+
+.code-well__pre {
+  margin: 0;
+  padding: 16px 54px 16px 18px;
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: 0.84rem;
+  line-height: 1.62;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* ---------- Tables ---------- */
+
+.wiki-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-block: 16px 24px;
+}
+
+.wiki-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.wiki-table thead th {
+  text-align: left;
+  padding: 10px 14px 10px 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.wiki-table tbody th {
+  text-align: left;
+  font-weight: 500;
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+  color: var(--md-sys-color-on-surface);
+}
+
+.wiki-table td {
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+  color: var(--md-sys-color-on-surface);
+}
+
+.wiki-table td.wiki-table__muted {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.wiki-table td.mono-cell {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.status-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-label--verified {
+  background-color: var(--alert-tip-bg);
+  color: var(--alert-tip-fg);
+}
+
+.status-label--quirk {
+  background-color: var(--alert-important-bg);
+  color: var(--alert-important-fg);
+}
+
+.status-label--optin {
+  background-color: var(--alert-note-bg);
+  color: var(--alert-note-fg);
+}
+
+/* ---------- Install Page (3-Flavor Chooser + Step Reader) ---------- */
+
+.install-chooser-wrap {
+  max-width: 980px;
+}
+
+.edition-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.edition-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.edition-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .edition-card {
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+  }
+  .edition-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.edition-card:hover {
+  border-color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.edition-card__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: var(--md-sys-color-primary);
+}
+
+.edition-card__tag {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.edition-card__title {
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+  margin: 0 0 8px;
+}
+
+.edition-card__desc {
+  font-size: 0.91rem;
+  line-height: 1.56;
+  color: var(--md-sys-color-on-surface-variant);
+  margin: 0 0 20px;
+  flex: 1;
+}
+
+.edition-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--md-sys-color-primary);
+}
+
+.edition-card__cta m3e-icon {
+  font-size: 18px;
+}
+
+.install-reader {
+  max-width: 780px;
+}
+
+.install-reader__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.text-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  padding: 6px 0;
+  min-height: 40px;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--md-sys-color-primary);
+  cursor: pointer;
+}
+
+.text-nav-btn:hover {
+  text-decoration: underline;
+}
+
+.install-reader__meta {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.progress-track {
+  width: 100%;
+  height: 3px;
+  background-color: var(--hairline);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 30px;
+}
+
+.progress-track__fill {
+  height: 100%;
+  background-color: var(--md-sys-color-primary);
+  transition: width 220ms ease;
+}
+
+.install-step-body {
+  min-height: 280px;
+}
+
+.install-step-title {
+  font-size: clamp(1.65rem, 3vw, 2.15rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--md-sys-color-on-surface);
+  margin-bottom: 16px;
+}
+
+.cmd-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-block: 16px 22px;
+}
+
+.cmd-step {
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background-color: var(--md-sys-color-surface-container-low);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cmd-step__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cmd-step__badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background-color: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cmd-step__text {
+  min-width: 0;
+  flex: 1;
+}
+
+.cmd-step__title {
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+  margin: 0 0 2px;
+}
+
+.cmd-step__desc {
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--md-sys-color-on-surface-variant);
+  margin: 0;
+}
+
+.cmd-step__code {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--code-bg);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 4px 6px 4px 14px;
+  min-width: 0;
+}
+
+.cmd-step__pre {
+  margin: 0;
+  padding-block: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--md-sys-color-on-surface);
+}
+
+.cmd-step__copy {
+  flex-shrink: 0;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  padding: 4px 11px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cmd-step__copy:hover,
+.cmd-step__copy--copied {
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+}
+
+.cmd-step__copy m3e-icon {
+  font-size: 16px;
+}
+
+.inline-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--hairline);
+  margin: 12px 0 4px;
+}
+
+.inline-tab {
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+}
+
+.inline-tab--active {
+  color: var(--md-sys-color-primary);
+  border-bottom-color: var(--md-sys-color-primary);
+}
+
+.wizard-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 24px;
+  margin-top: 32px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* ---------- Downloads Artifacts & Known Quirks ---------- */
+
+.artifact-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-block: 16px 32px;
+}
+
+.artifact-card {
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background-color: var(--md-sys-color-surface-container-low);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.artifact-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.artifact-card__title {
+  font-size: 1.12rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--md-sys-color-on-surface);
+}
+
+.artifact-card__summary {
+  font-size: 0.92rem;
+  color: var(--md-sys-color-on-surface-variant);
+  margin: 0;
+  max-width: 64ch;
+}
+
+.artifact-card__size {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--md-sys-color-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.artifact-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block: 10px;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.84rem;
+}
+
+.artifact-card__meta > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.artifact-card__label {
+  min-width: 72px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.artifact-card__val {
+  overflow-wrap: anywhere;
+}
+
+.artifact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.filter-bar {
+  margin-bottom: 16px;
+}
+
+.status-mobile-list {
+  display: none;
+}
+
+.quirks-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-block: 14px 28px;
+}
+
+.quirk-item {
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 16px 18px;
+  background-color: var(--md-sys-color-surface-container-low);
+}
+
+.quirk-item__title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--md-sys-color-on-surface);
+}
+
+.quirk-item__detail {
+  font-size: 0.88rem;
+  line-height: 1.54;
+  color: var(--md-sys-color-on-surface-variant);
+  margin: 0;
+}
+
+/* ---------- Modules Privacy Rows ---------- */
+
+.privacy-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.privacy-rows {
+  border-top: 1px solid var(--hairline);
+  margin-bottom: 24px;
+}
+
+.privacy-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.privacy-row__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.privacy-row__flag {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--md-sys-color-primary);
+  display: block;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.privacy-row__title {
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+  margin-bottom: 4px;
+}
+
+.privacy-row__desc {
+  font-size: 0.92rem;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-bottom: 6px;
+}
+
+.privacy-row__pkgs {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.faq-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.94rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.faq-body p {
+  margin-bottom: 0;
+}
+
+/* ---------- Footer ---------- */
+
+.wiki-footer {
+  border-top: 1px solid var(--hairline);
+  background-color: var(--md-sys-color-surface-container-low);
+  padding-block: 22px;
+  font-size: 0.85rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.wiki-footer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.wiki-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wiki-footer__nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.wiki-footer__icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Local Brand SVG Icons & @m3e Choice Badges ---------- */
+
+.brand-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.brand-icon--mono {
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+.brand-icon--color {
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.choice-icon-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 13%, transparent);
+  color: var(--md-sys-color-primary);
+  flex-shrink: 0;
+}
+
+.choice-icon-badge m3e-icon {
+  font-size: 20px;
+}
+
+/* ---------- Profile Selector & Direct Download Rows on Install ---------- */
+
+.profile-selector {
+  margin-top: 24px;
+}
+
+.profile-selector__head {
+  margin-bottom: 12px;
+}
+
+.profile-selector__title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.edition-card--selected {
+  border-color: var(--md-sys-color-primary);
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 7%, var(--md-sys-color-surface-container-low));
+}
+
+.edition-card--selected .edition-card__cta {
+  color: var(--md-sys-color-primary);
+}
+
+.install-profile-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.install-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background-color: var(--md-sys-color-surface-container-low);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+}
+
+.install-profile-pill .choice-icon-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+}
+
+.install-profile-pill .choice-icon-badge m3e-icon {
+  font-size: 15px;
+}
+
+.download-req-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.download-req-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.download-req-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 200px;
+  flex: 1;
+}
+
+.download-req-row__info strong {
+  font-size: 0.92rem;
+  color: var(--md-sys-color-on-surface);
+}
+
+.download-req-row__meta {
+  font-size: 0.82rem;
+  color: var(--md-sys-color-on-surface-variant);
+  word-break: break-word;
+}
+
+.webusb-step-card--subtle {
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.cli-step-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+}
+
+.cli-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background-color: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.cli-step-pill:hover {
+  color: var(--md-sys-color-on-surface);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+.cli-step-pill--active {
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 11%, transparent);
+}
+
+.cli-step-pill__num {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--nav-active-bg);
+  font-size: 0.74rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Install Mode Tabs (Web Installer vs Manual CLI) ---------- */
+
+.install-mode-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--hairline);
+  margin: 24px 0 28px;
+  overflow-x: auto;
+}
+
+.install-mode-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.install-mode-tab:hover {
+  color: var(--md-sys-color-on-surface);
+  background-color: var(--nav-active-bg);
+}
+
+.install-mode-tab[aria-selected="true"] {
+  color: var(--md-sys-color-primary);
+}
+
+.install-mode-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2.5px solid var(--md-sys-color-primary);
+}
+
+.install-mode-tab m3e-icon {
+  font-size: 19px;
+}
+
+/* ---------- WebUSB ROM Installer ---------- */
+
+.webusb-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 880px;
+}
+
+.webusb-top-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.webusb-top-bar__note {
+  font-size: 0.88rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.webusb-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.webusb-status-pill m3e-icon {
+  font-size: 16px;
+}
+
+.webusb-status-pill--ready {
+  background-color: var(--alert-tip-bg);
+  color: var(--alert-tip-fg);
+}
+
+.webusb-status-pill--warn {
+  background-color: var(--alert-important-bg);
+  color: var(--alert-important-fg);
+}
+
+/* Non-Chromium unsupported browser card */
+.webusb-unsupported-card {
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  padding: 24px;
+  background-color: var(--md-sys-color-surface-container-low);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.webusb-unsupported-card__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.webusb-card__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.webusb-card__lead {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--md-sys-color-on-surface-variant);
+  max-width: 64ch;
+}
+
+.browser-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.browser-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.browser-group__label {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.browser-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.browser-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background-color: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.93rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.browser-btn:hover {
+  text-decoration: none;
+  border-color: var(--md-sys-color-primary);
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.browser-btn__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.browser-btn__badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent);
+  color: var(--md-sys-color-primary);
+}
+
+.browser-btn__ext {
+  margin-left: auto;
+  font-size: 17px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.webusb-unsupported-card__foot {
+  padding-top: 6px;
+  border-top: 1px solid var(--hairline);
+}
+
+/* WebUSB ready step cards */
+.webusb-step-card {
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  padding: 22px;
+  background-color: var(--md-sys-color-surface-container-low);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.webusb-step-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.webusb-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent);
+  color: var(--md-sys-color-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.webusb-step-title {
+  margin: 0 0 4px;
+  font-size: 1.06rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.webusb-step-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.webusb-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1.5px dashed var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.webusb-dropzone--active {
+  border-color: var(--md-sys-color-primary);
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 8%, var(--md-sys-color-surface-container));
+}
+
+.webusb-dropzone--loaded {
+  border-style: solid;
+}
+
+.webusb-dropzone__icon {
+  font-size: 26px;
+  color: var(--md-sys-color-primary);
+  flex-shrink: 0;
+}
+
+.webusb-dropzone__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 180px;
+  font-size: 0.88rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.webusb-dropzone__text strong {
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.94rem;
+  word-break: break-word;
+}
+
+.webusb-pkg-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.webusb-validation {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+}
+
+.webusb-validation m3e-icon {
+  font-size: 19px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.webusb-validation p {
+  margin: 4px 0 0;
+}
+
+.webusb-validation--ok {
+  background-color: var(--alert-tip-bg);
+  color: var(--alert-tip-fg);
+}
+
+.webusb-validation--fail {
+  background-color: var(--alert-warning-bg);
+  color: var(--alert-warning-fg);
+}
+
+.webusb-warning-line {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.partition-pill-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.partition-pill-group {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.partition-pill-group__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface-variant);
+  min-width: 112px;
+}
+
+.partition-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.partition-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background-color: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface);
+  border: 1px solid var(--hairline);
+}
+
+.webusb-connect-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.webusb-device-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background-color: var(--alert-tip-bg);
+  color: var(--alert-tip-fg);
+  font-size: 0.85rem;
+}
+
+.webusb-device-badge m3e-icon {
+  font-size: 18px;
+}
+
+.webusb-confirm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+}
+
+.webusb-confirm-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.webusb-flash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.webusb-error-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background-color: var(--alert-warning-bg);
+  color: var(--alert-warning-fg);
+  font-size: 0.9rem;
+}
+
+.webusb-error-banner m3e-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.webusb-error-banner p {
+  margin: 4px 0 0;
+}
+
+.webusb-progress-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.webusb-stage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stage-pill {
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  color: var(--md-sys-color-on-surface-variant);
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.stage-pill--active {
+  border-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-primary);
+  background-color: color-mix(in srgb, var(--md-sys-color-primary) 12%, transparent);
+}
+
+.stage-pill--done {
+  border-color: transparent;
+  background-color: var(--alert-tip-bg);
+  color: var(--alert-tip-fg);
+}
+
+.webusb-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.webusb-bar-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--md-sys-color-on-surface);
+}
+
+.webusb-complete-box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+}
+
+.webusb-complete-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.webusb-gapps-followup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.webusb-gapps-followup p {
+  margin: 0;
+}
+
+.webusb-console-details,
+.webusb-help-details {
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background-color: var(--md-sys-color-surface-container);
+  overflow: hidden;
+}
+
+.webusb-console-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.webusb-console-summary::-webkit-details-marker {
+  display: none;
+}
+
+.webusb-console-summary m3e-icon {
+  font-size: 18px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.webusb-console-chev {
+  margin-left: auto;
+  transition: transform 160ms ease;
+}
+
+details[open] .webusb-console-chev {
+  transform: rotate(180deg);
+}
+
+.webusb-console-body {
+  border-top: 1px solid var(--hairline);
+  background-color: var(--code-bg);
+}
+
+.webusb-console-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 10px 0;
+}
+
+.webusb-console-pre {
+  margin: 0;
+  padding: 8px 14px 14px;
+  max-height: 240px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--md-sys-color-on-surface-variant);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.webusb-help-body {
+  border-top: 1px solid var(--hairline);
+  padding: 14px 18px 8px;
+  font-size: 0.88rem;
+}
+
+/* ---------- Responsive Breakpoints ---------- */
+
+@media (max-width: 980px) {
+  .ax-opening {
+    padding-block: 36px 24px;
+  }
+
+  .ax-story__grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .ax-story__stage-col {
+    order: -1;
+  }
+
+  .ax-stage-sticky {
+    position: static;
+    height: auto;
+    max-height: none;
+  }
+
+  .ax-stage-canvas-wrap {
+    min-height: 360px;
+    height: clamp(360px, 54dvh, 460px);
+  }
+
+  .ax-chapter-rail {
+    display: none;
+  }
+
+  .ax-chapter {
+    min-height: auto;
+    padding-block: 28px;
+    border-top: 1px solid var(--hairline);
+    opacity: 1;
+  }
+
+  .ax-chapter__mobile-shot {
+    display: block;
+    margin: 14px auto 0;
+    width: min(240px, 72vw);
+    border-radius: 26px;
+    padding: 5px;
+    background: #171514;
+    border: 1px solid var(--ax-glass-border);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+  }
+
+  .ax-chapter__mobile-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 21px;
+  }
+
+  .overview-docs-grid,
+  .specs-layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .edition-grid--three {
+    grid-template-columns: 1fr;
+  }
+
+  .wiki-nav {
+    display: none;
+  }
+
+  .mobile-menu-wrap {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding-inline: 16px;
+  }
+
+  .subpage-pad {
+    padding-block: 24px 48px;
+  }
+
+  .quirks-list,
+  .browser-groups {
+    grid-template-columns: 1fr;
+  }
+
+  .webusb-step-card,
+  .webusb-unsupported-card {
+    padding: 16px;
+  }
+
+  .artifact-card__head {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .specs-card__header {
+    padding: 14px 16px 12px;
+  }
+
+  .specs-table tr.specs-table__group th {
+    padding: 12px 16px 8px;
+  }
+
+  .specs-table th[scope="row"],
+  .specs-table td {
+    display: block;
+    width: 100%;
+    padding: 0 16px;
+    border-bottom: 0;
+  }
+
+  .specs-table th[scope="row"] {
+    padding-top: 10px;
+    padding-bottom: 2px;
+    font-size: 0.82rem;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .specs-table td {
+    padding-bottom: 10px;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .specs-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .status-desktop-table {
+    display: none;
+  }
+
+  .status-mobile-list {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--hairline);
+    margin-bottom: 24px;
+  }
+
+  .status-mobile-row {
+    padding-block: 14px;
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .status-mobile-row__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-weight: 500;
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .status-mobile-row__detail {
+    font-size: 0.87rem;
+    color: var(--md-sys-color-on-surface-variant);
+    margin: 0;
+  }
+}

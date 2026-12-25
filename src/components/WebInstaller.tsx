@@ -1,0 +1,856 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { M3eButton } from "@m3e/react/button";
+import { M3eIcon } from "@m3e/react/icon";
+import { BrandIcon, type BrandIconName } from "./BrandMarks";
+import { CodeBlock } from "./CodeBlock";
+import { WikiAlert } from "./WikiAlert";
+import { RELEASE_CONFIG } from "../data/release";
+import type { InstallFlavor } from "../pages/InstallPage";
+import { copyToClipboard } from "../utils/clipboard";
+import {
+  MiroFastbootSession,
+  formatBytes,
+  formatWebUsbError,
+  inspectFastbootZip,
+  isWebUsbSupported,
+  type ConnectedDeviceInfo,
+  type FlashProgressEvent,
+  type FlashStage,
+  type InspectedFastbootZip,
+} from "../utils/webFastboot";
+
+interface WebInstallerProps {
+  flavor: InstallFlavor;
+  onSwitchToManual: () => void;
+}
+
+interface BrowserOption {
+  name: string;
+  icon: BrandIconName;
+  url: string;
+  badge?: string;
+}
+
+const STANDARD_BROWSERS: BrowserOption[] = [
+  { name: "Google Chrome", icon: "chrome", url: "https://www.google.com/chrome/" },
+  { name: "Microsoft Edge", icon: "edge", url: "https://www.microsoft.com/edge" },
+];
+
+const OPEN_PRIVACY_BROWSERS: BrowserOption[] = [
+  { name: "Helium", icon: "helium", url: "https://helium.computer/", badge: "Open-source" },
+  {
+    name: "Chromium",
+    icon: "chromium",
+    url: "https://www.chromium.org/getting-involved/download-chromium/",
+  },
+];
+
+const STAGE_ORDER: Array<{ id: FlashStage; label: string }> = [
+  { id: "bootloader", label: "1. Bootloader" },
+  { id: "rebooting-fastbootd", label: "2. fastbootd" },
+  { id: "super", label: "3. Super" },
+  { id: "wiping", label: "4. Wipe" },
+];
+
+function stageRank(stage: FlashStage): number {
+  switch (stage) {
+    case "bootloader":
+      return 0;
+    case "rebooting-fastbootd":
+    case "waiting-fastbootd":
+      return 1;
+    case "super":
+      return 2;
+    case "wiping":
+      return 3;
+    case "complete":
+      return 4;
+    default:
+      return -1;
+  }
+}
+
+export function WebInstaller({ flavor, onSwitchToManual }: WebInstallerProps) {
+  const { device, gapps, downloads } = RELEASE_CONFIG;
+  const webUsbAvailable = isWebUsbSupported();
+
+  const isPrivacy = flavor === "privacy";
+  const isGapps = flavor === "gapps";
+  const fastbootArtifact =
+    downloads.find((d) => d.id === (isPrivacy ? "axion-privacy-fastboot" : "axion-vanilla-fastboot")) ??
+    downloads[0];
+
+  const sessionRef = useRef<MiroFastbootSession | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [pkg, setPkg] = useState<InspectedFastbootZip | null>(null);
+  const [inspecting, setInspecting] = useState(false);
+  const [dragOver, setDragOver] = useState(false);
+
+  const [deviceInfo, setDeviceInfo] = useState<ConnectedDeviceInfo | null>(null);
+  const [connecting, setConnecting] = useState(false);
+
+  const [wipeConfirmed, setWipeConfirmed] = useState(false);
+  const [stage, setStage] = useState<FlashStage>("idle");
+  const [progress, setProgress] = useState<FlashProgressEvent | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [logs, setLogs] = useState<string[]>([]);
+  const [logsOpen, setLogsOpen] = useState(false);
+  const [rebootSent, setRebootSent] = useState<"system" | "recovery" | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (pkg) {
+        void pkg.reader.close();
+      }
+    };
+  }, [pkg]);
+
+  const appendLog = useCallback((line: string) => {
+    const stamp = new Date().toLocaleTimeString("en-GB", { hour12: false });
+    setLogs((prev) => [...prev.slice(-199), `[${stamp}] ${line}`]);
+  }, []);
+
+  const getSession = useCallback(() => {
+    if (!sessionRef.current) {
+      sessionRef.current = new MiroFastbootSession();
+    }
+    return sessionRef.current;
+  }, []);
+
+  const handleSelectedFile = useCallback(
+    async (file: File | null) => {
+      if (!file) return;
+      setErrorMsg(null);
+      setInspecting(true);
+      try {
+        if (pkg) {
+          await pkg.reader.close();
+        }
+        appendLog(`Inspecting ${file.name} (${formatBytes(file.size)})...`);
+        const inspected = await inspectFastbootZip(file);
+        setPkg(inspected);
+        appendLog(
+          `Found ${inspected.bootloaderEntries.length} bootloader images, ${inspected.dynamicEntries.length} super images${inspected.superEmptyEntry ? ", super_empty.img" : ""}.`,
+        );
+        if (inspected.missingCritical.length > 0) {
+          appendLog(`Validation failed: missing ${inspected.missingCritical.join(", ")}`);
+        }
+      } catch (err) {
+        const message = formatWebUsbError(err);
+        setErrorMsg(`Could not read ZIP archive: ${message}`);
+        appendLog(`ZIP error: ${message}`);
+      } finally {
+        setInspecting(false);
+      }
+    },
+    [appendLog, pkg],
+  );
+
+  const handleConnect = useCallback(async () => {
+    setErrorMsg(null);
+    setConnecting(true);
+    try {
+      const info = await getSession().connectAndVerify(appendLog);
+      setDeviceInfo(info);
+    } catch (err) {
+      const message = formatWebUsbError(err);
+      setErrorMsg(message);
+      appendLog(`Connection error: ${message}`);
+    } finally {
+      setConnecting(false);
+    }
+  }, [appendLog, getSession]);
+
+  const handleProgress = useCallback((ev: FlashProgressEvent) => {
+    setStage(ev.stage);
+    setProgress(ev);
+  }, []);
+
+  const handleStartFlash = useCallback(async () => {
+    if (!pkg || !deviceInfo || pkg.missingCritical.length > 0 || !wipeConfirmed) return;
+    setErrorMsg(null);
+    setRebootSent(null);
+    setStage("bootloader");
+
+    try {
+      const session = getSession();
+      const autoReconnected = await session.runBootloaderPhase(pkg, handleProgress, appendLog);
+      if (autoReconnected) {
+        await session.runFastbootdPhase(pkg, handleProgress, appendLog);
+        setStage("complete");
+      } else {
+        setStage("waiting-fastbootd");
+      }
+    } catch (err) {
+      const message = formatWebUsbError(err);
+      setStage("error");
+      setErrorMsg(message);
+      appendLog(`Flash error: ${message}`);
+    }
+  }, [appendLog, deviceInfo, getSession, handleProgress, pkg, wipeConfirmed]);
+
+  const handleReconnectFastbootd = useCallback(async () => {
+    if (!pkg) return;
+    setErrorMsg(null);
+    setConnecting(true);
+    try {
+      const session = getSession();
+      const info = await session.reconnectManual(appendLog);
+      setDeviceInfo(info);
+      if (!info.isUserspace) {
+        throw new Error(
+          "Connected device is still in bootloader mode. Wait for the fastbootd screen on your phone, then click Reconnect in fastbootd again.",
+        );
+      }
+      setStage("super");
+      await session.runFastbootdPhase(pkg, handleProgress, appendLog);
+      setStage("complete");
+    } catch (err) {
+      const message = formatWebUsbError(err);
+      setErrorMsg(message);
+      appendLog(`fastbootd reconnect error: ${message}`);
+    } finally {
+      setConnecting(false);
+    }
+  }, [appendLog, getSession, handleProgress, pkg]);
+
+  const handleRebootSystem = useCallback(async () => {
+    setErrorMsg(null);
+    try {
+      await getSession().rebootToSystem(appendLog);
+      setRebootSent("system");
+    } catch (err) {
+      setErrorMsg(formatWebUsbError(err));
+    }
+  }, [appendLog, getSession]);
+
+  const handleRebootRecovery = useCallback(async () => {
+    setErrorMsg(null);
+    try {
+      await getSession().rebootToRecovery(appendLog);
+      setRebootSent("recovery");
+    } catch (err) {
+      setErrorMsg(formatWebUsbError(err));
+    }
+  }, [appendLog, getSession]);
+
+  const isBusy =
+    stage === "bootloader" ||
+    stage === "rebooting-fastbootd" ||
+    stage === "super" ||
+    stage === "wiping";
+
+  const canFlash =
+    Boolean(pkg) &&
+    pkg?.missingCritical.length === 0 &&
+    Boolean(deviceInfo) &&
+    wipeConfirmed &&
+    !isBusy &&
+    stage !== "waiting-fastbootd";
+
+  // Non-Chromium / unsupported browser screen
+  if (!webUsbAvailable) {
+    return (
+      <div className="webusb-shell" id="webusb-unsupported-view">
+        <div className="webusb-unsupported-card">
+          <div className="webusb-unsupported-card__head">
+            <span className="webusb-status-pill webusb-status-pill--warn">
+              <M3eIcon name="warning" />
+              WebUSB unavailable
+            </span>
+            <h2 className="webusb-card__title">This browser does not support WebUSB</h2>
+            <p className="webusb-card__lead">
+              The browser installer requires WebUSB to communicate with Fastboot over USB. Open this
+              page in a desktop Chromium browser below, or switch to Manual CLI.
+            </p>
+          </div>
+
+          <div className="browser-groups">
+            <div className="browser-group">
+              <h3 className="browser-group__label">Standard</h3>
+              <div className="browser-grid">
+                {STANDARD_BROWSERS.map((b) => (
+                  <a
+                    key={b.name}
+                    href={b.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="browser-btn"
+                  >
+                    <BrandIcon name={b.icon} size={22} />
+                    <span className="browser-btn__name">{b.name}</span>
+                    <M3eIcon name="open_in_new" className="browser-btn__ext" />
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="browser-group">
+              <h3 className="browser-group__label">Open-source &amp; privacy</h3>
+              <div className="browser-grid">
+                {OPEN_PRIVACY_BROWSERS.map((b) => (
+                  <a
+                    key={b.name}
+                    href={b.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="browser-btn"
+                  >
+                    <BrandIcon name={b.icon} size={22} />
+                    <span className="browser-btn__name">
+                      {b.name}
+                      {b.badge && <span className="browser-btn__badge">{b.badge}</span>}
+                    </span>
+                    <M3eIcon name="open_in_new" className="browser-btn__ext" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="webusb-unsupported-card__foot">
+            <M3eButton variant="outlined" size="small" onClick={onSwitchToManual}>
+              <M3eIcon slot="icon" name="terminal" />
+              Use Manual CLI guide instead
+            </M3eButton>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="webusb-shell" id="webusb-ready-view">
+      <div className="webusb-top-bar">
+        <span className="webusb-status-pill webusb-status-pill--ready">
+          <M3eIcon name="usb" />
+          WebUSB ready
+        </span>
+        <span className="webusb-top-bar__note">
+          Streams locally from your <code>*-fastboot.zip</code> without uploading anything.
+        </span>
+      </div>
+
+      <WikiAlert tone="warning" prefix="Prerequisites:">
+        Your {device.name} (<code>{device.codename}</code>) must have an unlocked bootloader and
+        stock HyperOS 3 (<code>{device.firmwareFullId}</code>) installed. Clean flashing erases all
+        data on internal storage.
+      </WikiAlert>
+
+      {errorMsg && (
+        <div className="webusb-error-banner" role="alert">
+          <M3eIcon name="error" />
+          <div>
+            <strong>Action failed</strong>
+            <p>{errorMsg}</p>
+          </div>
+        </div>
+      )}
+
+      {/* Step 1: Download & select local fastboot package */}
+      <section className="webusb-step-card" aria-labelledby="wu-step-1">
+        <div className="webusb-step-card__head">
+          <span className="webusb-step-num">1</span>
+          <div>
+            <h2 id="wu-step-1" className="webusb-step-title">
+              Download &amp; select Fastboot package
+            </h2>
+            <p className="webusb-step-desc">
+              Download the {isPrivacy ? "Privacy" : "Vanilla"} Fastboot package below
+              {isGapps ? " along with MindTheGapps" : ""}, then load the <code>*-fastboot.zip</code>{" "}
+              from disk. Files stream directly in chunks without loading the full archive into RAM.
+            </p>
+          </div>
+        </div>
+
+        {/* Direct download rows matched to selected profile */}
+        <div className="download-req-list">
+          <div className="download-req-row">
+            <div className="download-req-row__info">
+              <strong translate="no">
+                {isPrivacy ? "Privacy + MiuiCamera Fastboot Package" : "Vanilla + MiuiCamera Fastboot Package"}
+              </strong>
+              <span className="download-req-row__meta">
+                <code translate="no">{fastbootArtifact.filename}</code> · {fastbootArtifact.size}
+              </span>
+            </div>
+            {fastbootArtifact.url ? (
+              <M3eButton
+                id="webusb-dl-fastboot"
+                variant="tonal"
+                size="small"
+                href={fastbootArtifact.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <M3eIcon slot="icon" name="download" />
+                Download ZIP
+              </M3eButton>
+            ) : (
+              <M3eButton
+                id="webusb-dl-fastboot"
+                variant="outlined"
+                size="small"
+                disabled
+              >
+                <M3eIcon slot="icon" name="download" />
+                Upload pending
+              </M3eButton>
+            )}
+          </div>
+
+          {isGapps && (
+            <div className="download-req-row">
+              <div className="download-req-row__info">
+                <strong>MindTheGapps (Android 16 ARM64)</strong>
+                <span className="download-req-row__meta">
+                  <code translate="no">{gapps.recommendedPackage}</code> · Sideloaded in Recovery
+                  right after flashing
+                </span>
+              </div>
+              <M3eButton
+                id="webusb-dl-gapps"
+                variant="outlined"
+                size="small"
+                href={gapps.wikiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <M3eIcon slot="icon" name="open_in_new" />
+                Download GApps
+              </M3eButton>
+            </div>
+          )}
+        </div>
+
+        <input
+          ref={fileInputRef}
+          id="fastboot-zip-input"
+          type="file"
+          accept=".zip,application/zip"
+          className="visually-hidden"
+          onChange={(e) => void handleSelectedFile(e.target.files?.[0] ?? null)}
+        />
+
+        <div
+          className={`webusb-dropzone ${dragOver ? "webusb-dropzone--active" : ""} ${
+            pkg ? "webusb-dropzone--loaded" : ""
+          }`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragOver(false);
+            const dropped = e.dataTransfer.files?.[0] ?? null;
+            void handleSelectedFile(dropped);
+          }}
+        >
+          <M3eIcon name={pkg ? "folder_zip" : "upload_file"} className="webusb-dropzone__icon" />
+          <div className="webusb-dropzone__text">
+            {inspecting ? (
+              <strong>Inspecting archive…</strong>
+            ) : pkg ? (
+              <>
+                <strong translate="no">{pkg.fileName}</strong>
+                <span>
+                  {formatBytes(pkg.fileSizeBytes)} · Board:{" "}
+                  <code translate="no">{pkg.targetBoard ?? "unspecified"}</code>
+                </span>
+              </>
+            ) : (
+              <>
+                <strong>Drop your downloaded *-fastboot.zip here</strong>
+                <span>or choose the file locally from disk</span>
+              </>
+            )}
+          </div>
+          <M3eButton
+            id="select-fastboot-zip-btn"
+            variant={pkg ? "outlined" : "tonal"}
+            size="small"
+            disabled={isBusy}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {pkg ? "Change file" : "Choose ZIP"}
+          </M3eButton>
+        </div>
+
+        {pkg && (
+          <div className="webusb-pkg-summary">
+            {pkg.missingCritical.length > 0 ? (
+              <div className="webusb-validation webusb-validation--fail" role="alert">
+                <M3eIcon name="error" />
+                <div>
+                  <strong>Incompatible or incomplete archive</strong>
+                  <p>
+                    Missing or mismatched: <code>{pkg.missingCritical.join(", ")}</code>. Make sure
+                    you selected a <code>*-fastboot.zip</code> package, not a recovery OTA zip.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="webusb-validation webusb-validation--ok">
+                <M3eIcon name="check_circle" />
+                <span>
+                  Verified <code>miro</code> Fastboot package ready ({pkg.bootloaderEntries.length}{" "}
+                  bootloader images, {pkg.dynamicEntries.length} dynamic partitions
+                  {pkg.superEmptyEntry ? ", super layout" : ""}).
+                </span>
+              </div>
+            )}
+
+            {pkg.warnings.map((w) => (
+              <p key={w} className="webusb-warning-line">
+                {w}
+              </p>
+            ))}
+
+            <div className="partition-pill-groups">
+              {pkg.bootloaderEntries.length > 0 && (
+                <div className="partition-pill-group">
+                  <span className="partition-pill-group__label">Bootloader</span>
+                  <div className="partition-pills">
+                    {pkg.bootloaderEntries.map((item) => (
+                      <span key={item.partition} className="partition-pill" translate="no">
+                        {item.partition}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {pkg.dynamicEntries.length > 0 && (
+                <div className="partition-pill-group">
+                  <span className="partition-pill-group__label">Super (fastbootd)</span>
+                  <div className="partition-pills">
+                    {pkg.superEmptyEntry && (
+                      <span className="partition-pill" translate="no">
+                        super_empty
+                      </span>
+                    )}
+                    {pkg.dynamicEntries.map((item) => (
+                      <span key={item.partition} className="partition-pill" translate="no">
+                        {item.partition}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Step 2: Connect device via WebUSB */}
+      <section className="webusb-step-card" aria-labelledby="wu-step-2">
+        <div className="webusb-step-card__head">
+          <span className="webusb-step-num">2</span>
+          <div>
+            <h2 id="wu-step-2" className="webusb-step-title">
+              Connect POCO F7 Ultra in Fastboot
+            </h2>
+            <p className="webusb-step-desc">
+              Hold <kbd>Volume Down</kbd> + <kbd>Power</kbd> until the Fastboot screen appears,
+              plug in a data USB cable, and verify the device before flashing.
+            </p>
+          </div>
+        </div>
+
+        <div className="webusb-connect-row">
+          <M3eButton
+            id="webusb-connect-btn"
+            variant={deviceInfo ? "outlined" : "filled"}
+            size="small"
+            disabled={connecting || isBusy}
+            onClick={() => void handleConnect()}
+          >
+            <M3eIcon slot="icon" name="usb" />
+            {connecting ? "Connecting…" : deviceInfo ? "Reconnect device" : "Connect device"}
+          </M3eButton>
+
+          {deviceInfo && (
+            <div className="webusb-device-badge" role="status">
+              <M3eIcon name="verified_user" />
+              <span>
+                <strong translate="no">{deviceInfo.product}</strong> · unlocked:{" "}
+                <code translate="no">{deviceInfo.unlocked}</code> · slot{" "}
+                <code translate="no">{deviceInfo.currentSlot}</code> ·{" "}
+                {deviceInfo.isUserspace ? "fastbootd" : "bootloader"}
+              </span>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Step 3: Clean flash & live progress */}
+      <section className="webusb-step-card" aria-labelledby="wu-step-3">
+        <div className="webusb-step-card__head">
+          <span className="webusb-step-num">3</span>
+          <div>
+            <h2 id="wu-step-3" className="webusb-step-title">
+              Flash AxionOS v2.9
+            </h2>
+            <p className="webusb-step-desc">
+              Flashes bootloader images (with verity disabled on vbmeta), reboots into{" "}
+              <code>fastbootd</code> to update <code>super</code>, then erases{" "}
+              <code>userdata</code> and <code>metadata</code>.
+              {isGapps
+                ? " After flashing finishes, reboot to Recovery to sideload MindTheGapps."
+                : ""}
+            </p>
+          </div>
+        </div>
+
+        <label className="webusb-confirm-check">
+          <input
+            id="confirm-wipe-checkbox"
+            type="checkbox"
+            checked={wipeConfirmed}
+            disabled={isBusy}
+            onChange={(e) => setWipeConfirmed(e.target.checked)}
+          />
+          <span>
+            I have backed up my files and understand that clean flashing erases{" "}
+            <code>userdata</code> and <code>metadata</code>.
+          </span>
+        </label>
+
+        <div className="webusb-flash-actions">
+          {stage === "waiting-fastbootd" ? (
+            <M3eButton
+              id="reconnect-fastbootd-btn"
+              variant="filled"
+              size="medium"
+              disabled={connecting}
+              onClick={() => void handleReconnectFastbootd()}
+            >
+              <M3eIcon slot="icon" name="usb" />
+              {connecting ? "Connecting…" : "Reconnect in fastbootd"}
+            </M3eButton>
+          ) : (
+            <M3eButton
+              id="start-flash-btn"
+              variant="filled"
+              size="medium"
+              disabled={!canFlash}
+              onClick={() => void handleStartFlash()}
+            >
+              <M3eIcon slot="icon" name="bolt" />
+              {isBusy ? "Flashing…" : "Install AxionOS v2.9"}
+            </M3eButton>
+          )}
+        </div>
+
+        {stage !== "idle" && (
+          <div className="webusb-progress-panel" aria-live="polite">
+            <div className="webusb-stage-pills">
+              {STAGE_ORDER.map((item, idx) => {
+                const rank = stageRank(stage);
+                const stateClass =
+                  rank > idx
+                    ? "stage-pill--done"
+                    : rank === idx
+                      ? "stage-pill--active"
+                      : "";
+                return (
+                  <span key={item.id} className={`stage-pill ${stateClass}`}>
+                    {item.label}
+                  </span>
+                );
+              })}
+            </div>
+
+            {progress && (
+              <div className="webusb-bars">
+                <div className="webusb-bar-meta">
+                  <span>{progress.message}</span>
+                  <span className="mono">{Math.round(progress.overallProgress * 100)}%</span>
+                </div>
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-valuenow={Math.round(progress.overallProgress * 100)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="progress-track__fill"
+                    style={{ width: `${Math.round(progress.overallProgress * 100)}%` }}
+                  />
+                </div>
+              </div>
+            )}
+
+            {stage === "waiting-fastbootd" && (
+              <WikiAlert tone="important" prefix="Next step:">
+                Wait until the phone displays the <strong>fastbootd</strong> screen, then click{" "}
+                <strong>Reconnect in fastbootd</strong> above to continue writing the system
+                partitions.
+              </WikiAlert>
+            )}
+          </div>
+        )}
+
+        {/* Completion actions tailored to selected profile */}
+        {stage === "complete" && (
+          <div className="webusb-complete-box">
+            <div className="webusb-validation webusb-validation--ok">
+              <M3eIcon name="check_circle" />
+              <strong>
+                {isGapps
+                  ? "AxionOS v2.9 installed. Reboot to Recovery to sideload MindTheGapps:"
+                  : "Installation complete. Reboot into AxionOS v2.9:"}
+              </strong>
+            </div>
+
+            <div className="webusb-complete-actions">
+              {isGapps ? (
+                <>
+                  <M3eButton
+                    id="reboot-recovery-gapps-btn"
+                    variant="filled"
+                    size="medium"
+                    onClick={() => void handleRebootRecovery()}
+                  >
+                    <M3eIcon slot="icon" name="apps" />
+                    Reboot to Recovery for MindTheGapps
+                  </M3eButton>
+                  <M3eButton
+                    id="reboot-system-btn"
+                    variant="outlined"
+                    size="medium"
+                    onClick={() => void handleRebootSystem()}
+                  >
+                    <M3eIcon slot="icon" name="restart_alt" />
+                    Reboot to AxionOS
+                  </M3eButton>
+                </>
+              ) : (
+                <M3eButton
+                  id="reboot-system-btn"
+                  variant="filled"
+                  size="medium"
+                  onClick={() => void handleRebootSystem()}
+                >
+                  <M3eIcon slot="icon" name="restart_alt" />
+                  Reboot to AxionOS
+                </M3eButton>
+              )}
+            </div>
+
+            {rebootSent === "system" && (
+              <p className="wiki-muted">
+                Reboot command sent. First boot takes around 20 to 40 seconds. You can safely unplug
+                the USB cable once the boot animation starts.
+              </p>
+            )}
+
+            {isGapps && (
+              <div className="webusb-gapps-followup">
+                <p>
+                  In Axion Recovery, navigate with Volume and Power to{" "}
+                  <strong>Apply update &gt; Apply from ADB</strong>, then run:
+                </p>
+                <CodeBlock
+                  label="Sideload MindTheGapps"
+                  code={`adb -d sideload ${gapps.filenamePattern}`}
+                  copyMessage="Copied MindTheGapps sideload command"
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Collapsible live console log */}
+        <details
+          className="webusb-console-details"
+          open={logsOpen}
+          onToggle={(e) => setLogsOpen((e.currentTarget as HTMLDetailsElement).open)}
+        >
+          <summary className="webusb-console-summary">
+            <M3eIcon name="terminal" />
+            <span>Live console log ({logs.length})</span>
+            <M3eIcon name="keyboard_arrow_down" className="webusb-console-chev" />
+          </summary>
+
+          <div className="webusb-console-body">
+            <div className="webusb-console-toolbar">
+              <M3eButton
+                variant="text"
+                size="extra-small"
+                disabled={logs.length === 0}
+                onClick={() => copyToClipboard(logs.join("\n"), "Copied installer log")}
+              >
+                <M3eIcon slot="icon" name="content_copy" />
+                Copy log
+              </M3eButton>
+            </div>
+            <pre className="webusb-console-pre">
+              {logs.length > 0 ? logs.join("\n") : "Waiting for package or device connection..."}
+            </pre>
+          </div>
+        </details>
+      </section>
+
+      {/* Post-flash MindTheGapps preview card for Vanilla + Google Apps so users see the full flow upfront */}
+      {isGapps && stage !== "complete" && (
+        <section className="webusb-step-card webusb-step-card--subtle" aria-labelledby="wu-step-4">
+          <div className="webusb-step-card__head">
+            <span className="webusb-step-num">4</span>
+            <div>
+              <h2 id="wu-step-4" className="webusb-step-title">
+                After flashing: sideload MindTheGapps
+              </h2>
+              <p className="webusb-step-desc">
+                Once Step 3 finishes, click <strong>Reboot to Recovery for MindTheGapps</strong>,
+                select <strong>Apply update &gt; Apply from ADB</strong> with the Volume and Power
+                keys, and run one command:
+              </p>
+            </div>
+          </div>
+          <CodeBlock
+            label="Sideload MindTheGapps"
+            code={`adb -d sideload ${gapps.filenamePattern}`}
+            copyMessage="Copied MindTheGapps sideload command"
+          />
+        </section>
+      )}
+
+      {/* Windows & USB troubleshooting */}
+      <details className="webusb-help-details">
+        <summary className="webusb-console-summary">
+          <M3eIcon name="info" />
+          <span>Windows USB driver &amp; connection help</span>
+          <M3eIcon name="keyboard_arrow_down" className="webusb-console-chev" />
+        </summary>
+        <div className="webusb-help-body">
+          <ul className="wiki-list">
+            <li>
+              <strong>Close conflicting tools:</strong> Exit any running <code>adb</code>,{" "}
+              <code>fastboot</code>, or MiFlash process before clicking Connect, or WebUSB will
+              report <em>Unable to claim interface</em>.
+            </li>
+            <li>
+              <strong>Windows driver:</strong> If the device does not appear in the browser picker
+              or returns <em>AccessDenied</em>, install the Google USB Driver via Windows Update
+              (Optional Updates) or bind <strong>WinUSB</strong> to{" "}
+              <code>Android Bootloader Interface</code> using Zadig.
+            </li>
+            <li>
+              <strong>Linux udev rules:</strong> Ensure your user is in the <code>plugdev</code>{" "}
+              group with standard Android fastboot udev rules installed.
+            </li>
+            <li>
+              <strong>Cable &amp; port:</strong> Plug directly into a motherboard USB-A or USB-C
+              data port and avoid passive hubs.
+            </li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  );
+}
