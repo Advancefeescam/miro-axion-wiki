@@ -227,13 +227,19 @@ export function WikiSearch({ open, onClose, onNavigate, onOpenGuide }: WikiSearc
           <input
             ref={inputRef}
             id="wiki-search-input"
-            type="search"
+            type="text"
+            inputMode="search"
+            autoComplete="off"
+            spellCheck={false}
             className="search-dialog__input"
             placeholder="Search guides, NeoBackup, KernelSU, camera, downloads…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "ArrowDown") {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                dialogRef.current?.close();
+              } else if (e.key === "ArrowDown") {
                 e.preventDefault();
                 setActiveIndex((prev) => (results.length ? (prev + 1) % results.length : 0));
               } else if (e.key === "ArrowUp") {

@@ -21,9 +21,13 @@ Documentation, interactive 3D hardware showcase, and browser-based WebUSB ROM in
 - **Interactive 3D POCO F7 Ultra Showcase (`#/`)**:
   - Scroll-choreographed Three.js device viewer displaying real screenshots captured directly from the live AxionOS v2.9 build on `miro`, with Obsidian Black and POCO Yellow finish swatches and `prefers-reduced-motion` support.
   - Complete hardware specifications table alongside verified ROM build details.
-- **Architecture, Downloads & Build Docs (`#/modules`, `#/downloads`, `#/build`)**:
-  - Breakdown of the 3-layer modular stack (AxionOS base, stock HyperOS 3 MiuiCamera + Hexagon v79 NPU models, and opt-in `vendor/privacy` overlay).
-  - Direct release downloads with SHA-256 checksums, hardware verification matrix, known notes, and WSL 2 build instructions.
+- **Guides, Backup & Rooting (`#/guides`, `#/root`)**:
+  - Dedicated Backup & Migration guide covering both stock HyperOS / unrooted setups (MTP, LocalSend, SMS Import/Export, `.vcf`, 2FA vaults, Seedvault) and rooted custom-ROM migrations with **NeoBackup** + optional **RSAF/rclone**.
+  - Interactive 5-step Rooting Guide for **KernelSU-Next (GKI LKM)** and **Magisk** with a built-in WebUSB `init_boot.img` flasher.
+  - Guides for dual-channel OTA survival, rolling back to HyperOS 3, and troubleshooting / logcat capture.
+- **Instant Local Search (`Ctrl+K` / `/`) & Current Version Clone (`#/downloads`)**:
+  - 100% client-side search modal indexing all pages, guides, downloads, hardware rows, and FAQs.
+  - Interactive AxionOS Android 16 **System updates** and **About phone** screen clone on the Downloads page alongside signed release files, SHA-256 checksums, hardware test status, and WSL 2 build instructions.
 - **Strict Static Security**:
   - Enforced Content Security Policy (`default-src 'self'`), self-hosted Geist & JetBrains Mono fonts, locally bundled SVG brand marks and `@m3e/icons`, and `no-referrer` links.
 

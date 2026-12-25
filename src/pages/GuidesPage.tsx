@@ -406,6 +406,11 @@ function StandardGuideArticle({
 export function GuidesPage({ slug, onOpenGuide, onNavigate, onOpenSearch }: GuidesPageProps) {
   const [category, setCategory] = useState<CategoryFilter>("All");
 
+  const filtered = useMemo(() => {
+    if (category === "All") return GUIDE_ARTICLES;
+    return GUIDE_ARTICLES.filter((a) => a.category === category);
+  }, [category]);
+
   if (slug) {
     const found = GUIDE_ARTICLES.find((a) => a.slug === slug);
     if (found?.isBackupGuide) {
@@ -427,11 +432,6 @@ export function GuidesPage({ slug, onOpenGuide, onNavigate, onOpenSearch }: Guid
     "Root & Security",
     "Updates & Recovery",
   ];
-
-  const filtered = useMemo(() => {
-    if (category === "All") return GUIDE_ARTICLES;
-    return GUIDE_ARTICLES.filter((a) => a.category === category);
-  }, [category]);
 
   return (
     <div className="container">
