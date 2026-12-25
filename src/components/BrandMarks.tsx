@@ -5,14 +5,23 @@ import heliumIconUrl from "../assets/icons/helium.svg";
 import chromiumIconUrl from "../assets/icons/chromium.svg";
 import githubIconUrl from "../assets/icons/github.svg";
 import androidIconUrl from "../assets/icons/android.svg";
+import localsendIconUrl from "../assets/icons/localsend.svg";
 
-export type BrandIconName = "chrome" | "edge" | "helium" | "chromium" | "github" | "android";
+export type BrandIconName =
+  | "chrome"
+  | "edge"
+  | "helium"
+  | "chromium"
+  | "github"
+  | "android"
+  | "localsend";
 
 const MONOCHROME_BRANDS: Partial<Record<BrandIconName, string>> = {
   chrome: chromeIconUrl,
   edge: edgeIconUrl,
   github: githubIconUrl,
   android: androidIconUrl,
+  localsend: localsendIconUrl,
 };
 
 const COLOR_BRANDS: Partial<Record<BrandIconName, string>> = {

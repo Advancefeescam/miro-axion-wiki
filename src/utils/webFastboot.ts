@@ -12,6 +12,59 @@ import {
 configureZipJs({ useWebWorkers: false });
 
 export const EXPECTED_PRODUCT = "miro";
+export const INIT_BOOT_EXPECTED_BYTES = 8 * 1024 * 1024; // 8,388,608 bytes on miro
+
+export interface InitBootValidation {
+  valid: boolean;
+  fileName: string;
+  fileSizeBytes: number;
+  hasAndroidMagic: boolean;
+  error: string | null;
+}
+
+/**
+ * Validates that a locally selected file is a genuine 8 MB Android init_boot image
+ * (checks the 8-byte "ANDROID!" header magic and exact miro init_boot partition size).
+ */
+export async function validateInitBootImage(file: File): Promise<InitBootValidation> {
+  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  const expectedMagic = [0x41, 0x4e, 0x44, 0x52, 0x4f, 0x49, 0x44, 0x21]; // "ANDROID!"
+  const hasAndroidMagic =
+    head.length === 8 && expectedMagic.every((b, idx) => head[idx] === b);
+
+  if (!hasAndroidMagic) {
+    return {
+      valid: false,
+      fileName: file.name,
+      fileSizeBytes: file.size,
+      hasAndroidMagic: false,
+      error:
+        "Missing 'ANDROID!' boot image header. Select the patched init_boot .img file (not a .zip archive).",
+    };
+  }
+
+  if (file.size !== INIT_BOOT_EXPECTED_BYTES) {
+    const hint =
+      file.size >= 64 * 1024 * 1024
+        ? " This looks like boot.img, vendor_boot.img, or recovery.img; never flash those to init_boot."
+        : "";
+    return {
+      valid: false,
+      fileName: file.name,
+      fileSizeBytes: file.size,
+      hasAndroidMagic: true,
+      error: `Expected an 8.00 MB init_boot image (${INIT_BOOT_EXPECTED_BYTES.toLocaleString()} bytes), got ${formatBytes(file.size)}.${hint}`,
+    };
+  }
+
+  return {
+    valid: true,
+    fileName: file.name,
+    fileSizeBytes: file.size,
+    hasAndroidMagic: true,
+    error: null,
+  };
+}
 
 export const BOOTLOADER_PARTITIONS = [
   "boot",
@@ -1075,6 +1128,30 @@ export class MiroFastbootSession {
       overallProgress: 1,
       message: "AxionOS v2.9 installed cleanly.",
     });
+  }
+
+  public async flashInitBootImage(
+    file: File,
+    onProgress: (fraction: number) => void,
+    onLog: (line: string) => void,
+  ): Promise<void> {
+    const verifiedProduct = (await this.device.getVariable("product")) ?? "";
+    if (verifiedProduct.toLowerCase() !== EXPECTED_PRODUCT) {
+      throw new Error(
+        `Connected device reports product '${verifiedProduct || "unknown"}', expected '${EXPECTED_PRODUCT}'.`,
+      );
+    }
+
+    const unlocked = (await this.device.getVariable("unlocked")) ?? "";
+    if (unlocked.toLowerCase() !== "yes") {
+      throw new Error(`Bootloader reports unlocked='${unlocked || "no"}'.`);
+    }
+
+    onLog(`Flashing ${file.name} (${formatBytes(file.size)}) to init_boot...`);
+    await this.device.flashBlob("init_boot", file, (p) => {
+      onProgress(p);
+    });
+    onLog("Finished flashing init_boot.");
   }
 
   public async rebootToSystem(onLog: (line: string) => void): Promise<void> {

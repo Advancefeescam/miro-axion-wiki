@@ -1691,6 +1691,12 @@ main {
   color: var(--md-sys-color-on-surface-variant);
 }
 
+.localsend-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .webusb-armed-item {
   display: flex;
   align-items: center;

@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { M3eButton } from "@m3e/react/button";
 import { M3eIcon } from "@m3e/react/icon";
+import { BrandIcon } from "../components/BrandMarks";
 import { CommandStep } from "../components/CommandStep";
+import { WebInitBootFlasher } from "../components/WebInitBootFlasher";
 import { WikiAlert } from "../components/WikiAlert";
 import type { PageRoute } from "../components/TopNav";
 
 type RootMethod = "ksun" | "magisk";
+type FlashMode = "web" | "cli";
 
 interface RootPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -19,6 +22,7 @@ interface MethodOption {
   desc: string;
   releaseUrl: string;
   apkHint: string;
+  patchedPattern: string;
 }
 
 const METHODS: MethodOption[] = [
@@ -30,6 +34,7 @@ const METHODS: MethodOption[] = [
     desc: "Default-deny kernel allowlist: only apps you toggle on (like NeoBackup) even see root. Supports standard Magisk modules and loads from init_boot.img without replacing the stock 6.6.118 kernel.",
     releaseUrl: "https://github.com/KernelSU-Next/KernelSU-Next/releases/latest",
     apkHint: "KernelSU_Next_*_release.apk (not debug)",
+    patchedPattern: "kernelsu_next_patched_*.img",
   },
   {
     id: "magisk",
@@ -39,12 +44,13 @@ const METHODS: MethodOption[] = [
     desc: "Familiar ramdisk root with built-in Zygisk and DenyList. Patches init_boot.img cleanly and works out of the box with NeoBackup and the Magisk module ecosystem.",
     releaseUrl: "https://github.com/topjohnwu/Magisk/releases/latest",
     apkHint: "Magisk-v*.apk release build (not app-debug.apk)",
+    patchedPattern: "magisk_patched-*.img",
   },
 ];
 
 const STEPS = [
   "Download files",
-  "Patch init_boot",
+  "Transfer & patch",
   "Flash & reboot",
   "Verify & grant apps",
   "OTA & unroot",
@@ -57,10 +63,12 @@ const VANILLA_IMAGES_URL =
 
 export function RootPage({ onNavigate }: RootPageProps) {
   const [method, setMethod] = useState<RootMethod | null>(null);
+  const [mode, setMode] = useState<FlashMode>("web");
   const [step, setStep] = useState<number>(1);
 
   const selectMethod = (next: RootMethod) => {
     setMethod(next);
+    setMode("web");
     setStep(1);
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   };
@@ -97,7 +105,8 @@ export function RootPage({ onNavigate }: RootPageProps) {
           <p className="wiki-lead">
             Both methods patch the 8 MB <code>init_boot.img</code> partition on POCO F7 Ultra (
             <code>miro</code>) and leave the stock Linux <code>6.6.118-android15-8</code> GKI
-            kernel, camera, fingerprint, and Wi-Fi modules untouched.
+            kernel, camera, fingerprint, and Wi-Fi modules untouched. On the next page you can flash
+            directly in your browser via WebUSB or use Manual CLI.
           </p>
 
           <div className="edition-grid">
@@ -129,7 +138,7 @@ export function RootPage({ onNavigate }: RootPageProps) {
     );
   }
 
-  // Stage 2: Clean 5-step wizard for the chosen root method
+  // Stage 2: Web Flasher / Manual CLI tabs + 5-step wizard
   const active = METHODS.find((m) => m.id === method) ?? METHODS[0];
   const isKsun = method === "ksun";
   const progressPct = Math.round((step / STEPS.length) * 100);
@@ -159,6 +168,32 @@ export function RootPage({ onNavigate }: RootPageProps) {
 
         <h1 className="wiki-title">Root with {active.title}</h1>
         <p className="wiki-lead">{active.desc}</p>
+
+        {/* Choose flash method: Web Flasher vs Manual CLI (mirrors InstallPage) */}
+        <div className="install-mode-tabs" role="tablist" aria-label="Flashing method">
+          <button
+            id="root-tab-web"
+            type="button"
+            role="tab"
+            aria-selected={mode === "web"}
+            className="install-mode-tab"
+            onClick={() => setMode("web")}
+          >
+            <M3eIcon name="usb" />
+            <span>Web Flasher</span>
+          </button>
+          <button
+            id="root-tab-cli"
+            type="button"
+            role="tab"
+            aria-selected={mode === "cli"}
+            className="install-mode-tab"
+            onClick={() => setMode("cli")}
+          >
+            <M3eIcon name="terminal" />
+            <span>Manual CLI</span>
+          </button>
+        </div>
 
         <div className="install-reader">
           <div className="cli-step-strip" role="navigation" aria-label="Rooting steps">
@@ -261,33 +296,73 @@ export function RootPage({ onNavigate }: RootPageProps) {
             </article>
           )}
 
-          {/* Step 2: Patch init_boot.img */}
+          {/* Step 2: Transfer & patch init_boot.img */}
           {step === 2 && (
             <article className="install-step-body">
-              <h2 className="install-step-title">2. Patch init_boot.img on your phone</h2>
-              <p>
-                Copy <code>init_boot.img</code> to your phone&apos;s <code>Download/</code> folder
-                and install <strong>{active.title}</strong> (either via ADB below or directly over
-                USB file transfer):
-              </p>
+              <h2 className="install-step-title">2. Transfer &amp; patch init_boot.img</h2>
 
-              <div className="cmd-step-list">
-                <CommandStep
-                  index={1}
-                  title={`Push init_boot.img and install ${active.title}`}
-                  description="Places init_boot.img into Download/ and installs the manager app."
-                  command={
-                    isKsun
-                      ? "adb push init_boot.img /sdcard/Download/init_boot.img\nadb install KernelSU_Next_*_release.apk"
-                      : "adb push init_boot.img /sdcard/Download/init_boot.img\nadb install Magisk-v*.apk"
-                  }
-                />
-              </div>
+              {mode === "web" ? (
+                <>
+                  <p>
+                    Copy <code>init_boot.img</code> and the {active.title} APK onto your phone,
+                    patch <code>init_boot.img</code> in the app, then copy{" "}
+                    <code>{active.patchedPattern}</code> back to your PC.
+                  </p>
 
+                  <WikiAlert tone="tip" prefix="USB File Transfer tip:">
+                    When you plug in your USB cable, swipe down the notification shade, tap{" "}
+                    <strong>Charging this device via USB</strong>, and switch to{" "}
+                    <strong>File Transfer</strong> so your phone&apos;s <code>Download/</code>{" "}
+                    folder shows up on your computer.
+                  </WikiAlert>
+
+                  <div className="download-req-list" style={{ marginBottom: 18 }}>
+                    <div className="download-req-row">
+                      <div className="download-req-row__info">
+                        <strong className="localsend-title">
+                          <BrandIcon name="localsend" size={18} />
+                          <span>Wireless option: LocalSend</span>
+                        </strong>
+                        <span className="download-req-row__meta">
+                          Transferring files between your PC and phone often? LocalSend sends{" "}
+                          <code>init_boot.img</code> and patched images over local Wi-Fi without
+                          changing USB modes or cables.
+                        </span>
+                      </div>
+                      <M3eButton
+                        variant="outlined"
+                        size="small"
+                        href="https://localsend.org/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <M3eIcon slot="icon" name="open_in_new" />
+                        localsend.org
+                      </M3eButton>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="cmd-step-list">
+                  <CommandStep
+                    index={1}
+                    title={`Push init_boot.img and install ${active.title}`}
+                    description="Places init_boot.img into Download/ and installs the manager app over ADB."
+                    command={
+                      isKsun
+                        ? "adb push init_boot.img /sdcard/Download/init_boot.img\nadb install KernelSU_Next_*_release.apk"
+                        : "adb push init_boot.img /sdcard/Download/init_boot.img\nadb install Magisk-v*.apk"
+                    }
+                  />
+                </div>
+              )}
+
+              <h3 className="wiki-h3">Patching inside {active.title}</h3>
               {isKsun ? (
                 <ol className="wiki-list">
                   <li>
-                    Open <strong>KernelSU-Next</strong> and tap <strong>Install</strong>.
+                    Install and open <strong>KernelSU-Next</strong>, then tap{" "}
+                    <strong>Install</strong>.
                   </li>
                   <li>
                     Select <strong>Select a file</strong>. Leave all three{" "}
@@ -303,11 +378,18 @@ export function RootPage({ onNavigate }: RootPageProps) {
                     <code>android15-6.6</code> LKM and writes{" "}
                     <code>kernelsu_next_patched_*.img</code> into <code>Download/</code>.
                   </li>
+                  {mode === "web" && (
+                    <li>
+                      Copy <code>kernelsu_next_patched_*.img</code> back to your PC via USB File
+                      Transfer or LocalSend.
+                    </li>
+                  )}
                 </ol>
               ) : (
                 <ol className="wiki-list">
                   <li>
-                    Open <strong>Magisk</strong> and tap <strong>Install</strong> next to Magisk.
+                    Install and open <strong>Magisk</strong>, then tap <strong>Install</strong> next
+                    to Magisk.
                   </li>
                   <li>
                     Select <strong>Select and Patch a File</strong> and pick{" "}
@@ -317,42 +399,70 @@ export function RootPage({ onNavigate }: RootPageProps) {
                     Tap <strong>Let&apos;s Go</strong> and wait until it writes{" "}
                     <code>magisk_patched-*.img</code> into <code>Download/</code>.
                   </li>
+                  {mode === "web" && (
+                    <li>
+                      Copy <code>magisk_patched-*.img</code> back to your PC via USB File Transfer
+                      or LocalSend.
+                    </li>
+                  )}
                 </ol>
               )}
             </article>
           )}
 
-          {/* Step 3: Flash & reboot */}
+          {/* Step 3: Flash & reboot (WebUSB Flasher OR Manual CLI) */}
           {step === 3 && (
             <article className="install-step-body">
-              <h2 className="install-step-title">3. Flash patched init_boot &amp; reboot</h2>
-              <p>
-                Pull the patched 8 MB image back to your PC, reboot into Fastboot, and flash{" "}
-                <strong>only</strong> the <code>init_boot</code> partition:
-              </p>
+              <h2 className="install-step-title">
+                3. Flash patched init_boot &amp; reboot
+              </h2>
 
-              <div className="cmd-step-list">
-                <CommandStep
-                  index={1}
-                  title="Pull the patched image to your PC"
-                  description="Copies the patched 8 MB ramdisk from Download/ to your current folder."
-                  command={
-                    isKsun
-                      ? "adb pull /sdcard/Download/kernelsu_next_patched_*.img ."
-                      : "adb pull /sdcard/Download/magisk_patched_*.img ."
-                  }
-                />
-                <CommandStep
-                  index={2}
-                  title="Reboot to Fastboot and flash init_boot"
-                  description="Leaves your kernel, system, and user data completely untouched."
-                  command={
-                    isKsun
-                      ? "adb reboot bootloader\nfastboot flash init_boot kernelsu_next_patched_*.img\nfastboot reboot"
-                      : "adb reboot bootloader\nfastboot flash init_boot magisk_patched_*.img\nfastboot reboot"
-                  }
-                />
-              </div>
+              {mode === "web" ? (
+                <>
+                  <p>
+                    Drop your 8 MB <code>{active.patchedPattern}</code> below, connect your POCO F7
+                    Ultra in Fastboot mode (<kbd>Volume Down</kbd> + <kbd>Power</kbd>), and click{" "}
+                    <strong>Flash init_boot</strong>. The browser checks the{" "}
+                    <code>ANDROID!</code> header, 8 MB size, and <code>miro</code> product ID before
+                    writing.
+                  </p>
+                  <WebInitBootFlasher
+                    methodTitle={active.title}
+                    patchedPattern={active.patchedPattern}
+                    onSwitchToManual={() => setMode("cli")}
+                  />
+                </>
+              ) : (
+                <>
+                  <p>
+                    Pull the patched 8 MB image back to your PC, reboot into Fastboot, and flash{" "}
+                    <strong>only</strong> the <code>init_boot</code> partition:
+                  </p>
+
+                  <div className="cmd-step-list">
+                    <CommandStep
+                      index={1}
+                      title="Pull the patched image to your PC"
+                      description="Copies the patched 8 MB ramdisk from Download/ to your current folder."
+                      command={
+                        isKsun
+                          ? "adb pull /sdcard/Download/kernelsu_next_patched_*.img ."
+                          : "adb pull /sdcard/Download/magisk_patched_*.img ."
+                      }
+                    />
+                    <CommandStep
+                      index={2}
+                      title="Reboot to Fastboot and flash init_boot"
+                      description="Leaves your kernel, system, and user data completely untouched."
+                      command={
+                        isKsun
+                          ? "adb reboot bootloader\nfastboot flash init_boot kernelsu_next_patched_*.img\nfastboot reboot"
+                          : "adb reboot bootloader\nfastboot flash init_boot magisk_patched_*.img\nfastboot reboot"
+                      }
+                    />
+                  </div>
+                </>
+              )}
 
               <WikiAlert tone="tip">
                 You can safely delete the temporary <code>init_boot.img</code> and patched{" "}
@@ -390,22 +500,20 @@ export function RootPage({ onNavigate }: RootPageProps) {
                   </WikiAlert>
                 </>
               ) : (
-                <>
-                  <ol className="wiki-list">
-                    <li>
-                      Open <strong>Magisk</strong> after rebooting. If it prompts for{" "}
-                      <em>Additional Setup</em>, tap <strong>OK</strong> and let it reboot once.
-                    </li>
-                    <li>
-                      Open <strong>NeoBackup</strong> (or your root app) and grant the Superuser
-                      prompt.
-                    </li>
-                    <li>
-                      Optional: enable <strong>Zygisk</strong> and configure the{" "}
-                      <strong>DenyList</strong> in Magisk Settings for banking or strict apps.
-                    </li>
-                  </ol>
-                </>
+                <ol className="wiki-list">
+                  <li>
+                    Open <strong>Magisk</strong> after rebooting. If it prompts for{" "}
+                    <em>Additional Setup</em>, tap <strong>OK</strong> and let it reboot once.
+                  </li>
+                  <li>
+                    Open <strong>NeoBackup</strong> (or your root app) and grant the Superuser
+                    prompt.
+                  </li>
+                  <li>
+                    Optional: enable <strong>Zygisk</strong> and configure the{" "}
+                    <strong>DenyList</strong> in Magisk Settings for banking or strict apps.
+                  </li>
+                </ol>
               )}
             </article>
           )}
@@ -433,20 +541,38 @@ export function RootPage({ onNavigate }: RootPageProps) {
                 </li>
               </ol>
 
-              <h3 className="wiki-h3">Instant 1-command unroot</h3>
+              <h3 className="wiki-h3">Instant unroot</h3>
               <p>
                 To remove root cleanly (or recover from a misbehaving module), flash your unpatched
                 stock <code>init_boot.img</code> for your installed flavor:
               </p>
 
-              <div className="cmd-step-list">
-                <CommandStep
-                  index={1}
-                  title="Restore stock unpatched init_boot.img"
-                  description="Returns the ramdisk to stock AxionOS v2.9 without wiping data."
-                  command={"adb reboot bootloader\nfastboot flash init_boot init_boot.img\nfastboot reboot"}
-                />
-              </div>
+              {mode === "web" ? (
+                <div className="download-req-list">
+                  <div className="download-req-row">
+                    <div className="download-req-row__info">
+                      <strong>Unroot right in your browser</strong>
+                      <span className="download-req-row__meta">
+                        Jump to Step 3 and drop your unpatched stock <code>init_boot.img</code> into
+                        the Web Flasher to restore stock ramdisk without wiping data.
+                      </span>
+                    </div>
+                    <M3eButton variant="tonal" size="small" onClick={() => goToStep(3)}>
+                      <M3eIcon slot="icon" name="usb" />
+                      Open Step 3 Flasher
+                    </M3eButton>
+                  </div>
+                </div>
+              ) : (
+                <div className="cmd-step-list">
+                  <CommandStep
+                    index={1}
+                    title="Restore stock unpatched init_boot.img"
+                    description="Returns the ramdisk to stock AxionOS v2.9 without wiping data."
+                    command={"adb reboot bootloader\nfastboot flash init_boot init_boot.img\nfastboot reboot"}
+                  />
+                </div>
+              )}
             </article>
           )}
 
