@@ -6,7 +6,7 @@ import { M3eMenu, M3eMenuItem, M3eMenuTrigger } from "@m3e/react/menu";
 import { MONET_PRESETS, type AppearanceMode, type MonetPreset } from "../data/release";
 import { AxionAtomMark } from "./BrandMarks";
 
-export type PageRoute = "overview" | "install" | "modules" | "downloads" | "build" | "about";
+export type PageRoute = "overview" | "install" | "root" | "modules" | "downloads" | "build" | "about";
 
 interface TopNavProps {
   route: PageRoute;
@@ -20,6 +20,7 @@ interface TopNavProps {
 const NAV_ITEMS: Array<{ route: PageRoute; href: string; label: string }> = [
   { route: "overview", href: "#/", label: "Overview" },
   { route: "install", href: "#/install", label: "Install" },
+  { route: "root", href: "#/root", label: "Root" },
   { route: "modules", href: "#/modules", label: "Modules" },
   { route: "downloads", href: "#/downloads", label: "Downloads" },
   { route: "build", href: "#/build", label: "Build" },

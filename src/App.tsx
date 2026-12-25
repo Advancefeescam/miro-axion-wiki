@@ -10,6 +10,7 @@ import { TopNav, type PageRoute } from "./components/TopNav";
 import { BrandIcon } from "./components/BrandMarks";
 import { OverviewPage } from "./pages/OverviewPage";
 import { InstallPage, type InstallFlavor } from "./pages/InstallPage";
+import { RootPage } from "./pages/RootPage";
 import { ModulesPage } from "./pages/ModulesPage";
 import { DownloadsPage } from "./pages/DownloadsPage";
 import { BuildPage } from "./pages/BuildPage";
@@ -21,6 +22,7 @@ const STORAGE_MONET_KEY = "miro-axion29-monet";
 const ROUTE_TITLES: Record<PageRoute, string> = {
   overview: "AxionOS v2.9 NOESIS for POCO F7 Ultra (miro)",
   install: "Install Guide | AxionOS v2.9 NOESIS (miro)",
+  root: "Rooting Guide (KernelSU-Next & Magisk) | AxionOS v2.9 (miro)",
   modules: "Architecture & Privacy | AxionOS v2.9 (miro)",
   downloads: "Downloads & Status | AxionOS v2.9 (miro)",
   build: "Build from Source & FAQ | AxionOS v2.9 (miro)",
@@ -48,7 +50,7 @@ function parseHashLocation(): ParsedLocation {
   if (segment === "build" || segment === "faq") {
     return { route: "build", flavor: null, step: 1 };
   }
-  if (segment === "modules" || segment === "downloads" || segment === "about") {
+  if (segment === "modules" || segment === "downloads" || segment === "about" || segment === "root") {
     return { route: segment, flavor: null, step: 1 };
   }
   return { route: "overview", flavor: null, step: 1 };
@@ -185,6 +187,7 @@ export function App() {
                 onNavigate={navigate}
               />
             )}
+            {loc.route === "root" && <RootPage onNavigate={navigate} />}
             {loc.route === "modules" && <ModulesPage onNavigate={navigate} />}
             {loc.route === "downloads" && <DownloadsPage onNavigate={navigate} />}
             {loc.route === "build" && <BuildPage onNavigate={navigate} />}
