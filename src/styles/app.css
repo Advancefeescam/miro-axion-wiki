@@ -976,7 +976,7 @@ main {
 }
 
 .install-reader {
-  max-width: 780px;
+  max-width: 880px;
 }
 
 .install-reader__top {
@@ -1550,11 +1550,11 @@ main {
 
 .cli-step-strip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  margin-bottom: 14px;
+  gap: 8px;
+  padding-bottom: 0;
+  margin-bottom: 16px;
 }
 
 .cli-step-pill {
@@ -1563,7 +1563,7 @@ main {
   gap: 7px;
   flex: none;
   min-height: 36px;
-  padding: 6px 12px;
+  padding: 6px 13px;
   border-radius: 999px;
   border: 1px solid var(--hairline);
   background-color: var(--md-sys-color-surface-container-low);
@@ -1576,7 +1576,12 @@ main {
   transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
 
-.cli-step-pill:hover {
+.cli-step-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.cli-step-pill:hover:not(:disabled) {
   color: var(--md-sys-color-on-surface);
   border-color: var(--md-sys-color-outline-variant);
 }
@@ -1585,6 +1590,16 @@ main {
   border-color: var(--md-sys-color-primary);
   color: var(--md-sys-color-primary);
   background-color: color-mix(in srgb, var(--md-sys-color-primary) 11%, transparent);
+}
+
+.cli-step-pill--done {
+  color: var(--md-sys-color-on-surface);
+  border-color: color-mix(in srgb, var(--alert-tip-fg) 38%, var(--hairline));
+}
+
+.cli-step-pill--done .cli-step-pill__num {
+  background-color: var(--alert-tip-bg);
+  color: var(--alert-tip-fg);
 }
 
 .cli-step-pill__num {
@@ -1596,6 +1611,120 @@ main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.cli-step-pill__num m3e-icon {
+  font-size: 13px;
+}
+
+.webusb-armed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.webusb-armed-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--hairline);
+  background-color: var(--md-sys-color-surface-container);
+  font-size: 0.84rem;
+  min-width: 0;
+}
+
+.webusb-armed-item--ok {
+  border-color: color-mix(in srgb, var(--alert-tip-fg) 35%, var(--hairline));
+}
+
+.webusb-armed-item__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.webusb-armed-item__left m3e-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.webusb-armed-item--ok .webusb-armed-item__left m3e-icon {
+  color: var(--alert-tip-fg);
+}
+
+.webusb-armed-item__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.webusb-armed-item__text strong {
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.84rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.webusb-armed-item__text span {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .webusb-armed-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.code-well__pre,
+.cmd-step__pre,
+.wiki-table-wrap,
+.webusb-console-pre {
+  --scrollbar-thumb: var(--md-sys-color-outline-variant);
+  --scrollbar-track: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports not (scrollbar-color: auto) {
+  .code-well__pre,
+  .cmd-step__pre,
+  .wiki-table-wrap,
+  .webusb-console-pre {
+    scrollbar-width: auto;
+  }
+
+  .code-well__pre::-webkit-scrollbar,
+  .cmd-step__pre::-webkit-scrollbar,
+  .wiki-table-wrap::-webkit-scrollbar,
+  .webusb-console-pre::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .code-well__pre::-webkit-scrollbar-thumb,
+  .cmd-step__pre::-webkit-scrollbar-thumb,
+  .wiki-table-wrap::-webkit-scrollbar-thumb,
+  .webusb-console-pre::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  .code-well__pre::-webkit-scrollbar-track,
+  .cmd-step__pre::-webkit-scrollbar-track,
+  .wiki-table-wrap::-webkit-scrollbar-track,
+  .webusb-console-pre::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 }
 
 /* ---------- Install Mode Tabs (Web Installer vs Manual CLI) ---------- */
