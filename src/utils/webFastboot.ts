@@ -25,6 +25,7 @@ export const BOOTLOADER_PARTITIONS = [
 
 export const DYNAMIC_PARTITIONS = [
   "system",
+  "system_dlkm",
   "system_ext",
   "product",
   "vendor",

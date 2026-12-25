@@ -283,9 +283,9 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       summary:
         "Complete WebUSB / fastboot package containing android-info.txt, boot and recovery images, super_empty.img, and all dynamic partitions. Use directly with the Web Installer.",
       filename: "axion-2.9-NOESIS-20261225-UNOFFICIAL-PRIVACY-miro-fastboot.zip",
-      size: "~3.7 GB (building)",
-      sha256: "Published once the signed user build finishes",
-      url: null,
+      size: "4.31 GB",
+      sha256: "7721f29a8fac2cf480b9716b685f5f2ed5af14091d4c694e748f29a131291107",
+      url: "https://drive.google.com/uc?export=download&id=1bOntqdmnaiOPUhC1QX0H9GDJBifvCnBG",
     },
     {
       id: "axion-vanilla-fastboot",
@@ -294,7 +294,7 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       summary:
         "Complete WebUSB / fastboot package with standard AOSP WebView and network defaults. Use directly with the Web Installer (MindTheGapps can be sideloaded right after).",
       filename: "axion-2.9-NOESIS-20261225-UNOFFICIAL-VANILLA-miro-fastboot.zip",
-      size: "~3.7 GB (building)",
+      size: "~4.3 GB (building)",
       sha256: "Published once the signed user build finishes",
       url: null,
     },
@@ -305,9 +305,9 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       summary:
         "Recovery sideload / OTA archive with stock MiuiCamera, Vanadium WebView, GrapheneOS SUPL proxy, Quad9 DNS, and non-Google captive portal and NTP defaults.",
       filename: "axion-2.9-NOESIS-20261225-UNOFFICIAL-PRIVACY-miro.zip",
-      size: "~3.7 GB (building)",
-      sha256: "Published once the signed user build finishes",
-      url: null,
+      size: "3.63 GB",
+      sha256: "0f1ef1bb4163bc90cea73d0f33c7715b9488b21e003953be88863d2aadb05abf",
+      url: "https://drive.google.com/uc?export=download&id=1B_BInBv2yESYgja3Izr-IICxWoMNqjK_",
     },
     {
       id: "axion-vanilla",
@@ -316,7 +316,7 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       summary:
         "Recovery sideload / OTA archive with stock MiuiCamera and standard AOSP network and WebView defaults. Ideal base for sideloading MindTheGapps.",
       filename: "axion-2.9-NOESIS-20261225-UNOFFICIAL-VANILLA-miro.zip",
-      size: "~3.7 GB (building)",
+      size: "~3.6 GB (building)",
       sha256: "Published once the signed user build finishes",
       url: null,
     },
@@ -327,9 +327,9 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       summary:
         "Standalone boot.img, init_boot.img, vendor_boot.img, dtbo.img, vbmeta.img, vbmeta_system.img, and recovery.img for manual CLI installation.",
       filename: "boot.img, init_boot.img, vendor_boot.img, dtbo.img, vbmeta*.img, recovery.img",
-      size: "~190 MB total",
-      sha256: "Included in SHA256SUMS",
-      url: null,
+      size: "317 MB total",
+      sha256: "Included in SHA256SUMS.txt",
+      url: "https://drive.google.com/drive/folders/1UkxYcZCuBeTfkE_K_oqq-WGJP77Nz0iM",
     },
   ],
   repositories: {
