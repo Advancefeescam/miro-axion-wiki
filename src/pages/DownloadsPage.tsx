@@ -30,7 +30,7 @@ const FLAVOR_FOLDERS: Record<
     folderUrl: "https://drive.google.com/drive/folders/1EsAFYSY5pBWFP0r6cJf4uMGsDb2KMyW2",
     imagesUrl: "https://drive.google.com/drive/folders/1-PLchsiYrEdISOVM5ufgeX6-1ZweNIRy",
     label: "Vanilla + MiuiCamera",
-    note: "Clean AOSP networking and WebView with stock MiuiCamera. Use as-is for pure FOSS, or sideload MindTheGapps for Play Store and banking apps.",
+    note: "Clean AOSP networking and WebView with stock proprietary MiuiCamera. No Google apps are preinstalled; MindTheGapps can be sideloaded separately. This build is not fully FOSS because MiuiCamera is proprietary.",
   },
 };
 
