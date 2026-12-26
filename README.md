@@ -25,7 +25,7 @@ Documentation, interactive 3D hardware showcase, and browser-based WebUSB ROM in
 - **Guides, Backup & Rooting (`#/guides`, `#/root`)**:
   - Dedicated Backup & Migration guide covering both stock HyperOS / unrooted setups (MTP, LocalSend, SMS Import/Export, `.vcf`, 2FA vaults, Seedvault) and rooted custom-ROM migrations with **NeoBackup** + optional **RSAF/rclone**.
   - Interactive 5-step Rooting Guide for **KernelSU-Next (GKI LKM)** and **Magisk** with a built-in WebUSB `init_boot.img` flasher.
-  - Guides for dual-channel OTA survival, rolling back to HyperOS 3, and troubleshooting / logcat capture.
+  - Guides for update-channel behavior, rolling back to HyperOS 3, and troubleshooting / logcat capture.
 - **Instant Local Search (`Ctrl+K` / `/`) & Current Version Clone (`#/downloads`)**:
   - 100% client-side search modal indexing all pages, guides, downloads, hardware rows, and FAQs.
   - Interactive AxionOS Android 16 **System updates** and **About phone** screen clone on the Downloads page alongside signed release files, SHA-256 checksums, hardware test status, and WSL 2 build instructions.
