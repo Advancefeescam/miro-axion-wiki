@@ -14,10 +14,11 @@ Documentation, interactive 3D hardware showcase, and browser-based WebUSB ROM in
 ## Features
 
 - **Browser WebUSB ROM Installer (`#/install`)**:
-  - Dedicated 3-profile setup chooser (**Vanilla + Google Apps**, **Privacy**, **Pure Vanilla**) with both a step-based **Web Installer** and a **Manual CLI** guide.
+  - Dedicated 3-profile setup chooser (**Vanilla + Google Apps**, **Privacy**, **Vanilla (no GApps)**) with both a step-based **Web Installer** and a **Manual CLI** guide.
   - Streams multi-gigabyte raw partition images (including the 3.4 GB `odm.img`) directly from a local `*-fastboot.zip` via `@zip.js/zip.js` `WritableStream` into 128 MiB Android Sparse slices over `android-fastboot` without ever buffering the full image in browser RAM.
   - Verifies `product === miro` and `unlocked === yes` before writing, patches `vbmeta` / `vbmeta_system` AVB flags, handles the `bootloader` -> `fastbootd` transition, and persists per-partition checkpoints in `localStorage` for safe resume after interruptions.
   - Zero server uploads, zero external tracking, and clear fallback guidance for non-Chromium browsers.
+  - The Vanilla flavor includes stock proprietary MiuiCamera; it is not a fully FOSS build. The built-in updater integration is present, but OTA feeds are currently empty, so updates must be installed manually until a signed OTA entry is published.
 - **Interactive 3D POCO F7 Ultra Showcase (`#/`)**:
   - Scroll-choreographed Three.js device viewer displaying real screenshots captured directly from the live AxionOS v2.9 build on `miro`, with Obsidian Black and POCO Yellow finish swatches and `prefers-reduced-motion` support.
   - Complete hardware specifications table alongside verified ROM build details.
