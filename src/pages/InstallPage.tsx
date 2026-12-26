@@ -46,9 +46,9 @@ const PROFILES: ProfileOption[] = [
   },
   {
     id: "vanilla",
-    title: "Pure Vanilla",
+    title: "Vanilla (no GApps)",
     tag: "No GApps",
-    desc: "Clean AxionOS with MiuiCamera and no Google apps preinstalled.",
+    desc: "Clean AxionOS with stock proprietary MiuiCamera and no Google apps preinstalled.",
     icon: "vanilla",
   },
 ];
