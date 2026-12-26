@@ -1,4 +1,20 @@
-export type GuideCategory = "Backup & Migration" | "Root & Security" | "Updates & Recovery";
+export type GuideCategory =
+  | "Backup & Migration"
+  | "Root & Security"
+  | "Apps & Extras"
+  | "Updates & Recovery";
+
+export interface GuideDownloadCard {
+  badge: string;
+  size: string;
+  title: string;
+  description: string;
+  filename: string;
+  sha256: string;
+  downloadUrl: string;
+  releaseUrl: string;
+  repoUrl: string;
+}
 
 export interface GuideSection {
   heading: string;
@@ -28,6 +44,8 @@ export interface GuideArticle {
   directRoute?: "root" | "install" | "build";
   /** Flag for the rich interactive Backup & Migration view */
   isBackupGuide?: boolean;
+  /** Optional featured APK/package download card rendered at top of article */
+  downloadCard?: GuideDownloadCard;
   sections?: GuideSection[];
 }
 
@@ -85,6 +103,83 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
       "localsend",
     ],
     directRoute: "root",
+  },
+  {
+    slug: "google-markup",
+    title: "Google Markup (Zero-Permission Screenshot Editor)",
+    category: "Apps & Extras",
+    summary:
+      "Clean offline repack of Google Markup (com.google.android.markup 1.0-232) stripped down to zero permissions for annotating and cropping screenshots on de-Googled AxionOS v2.9.",
+    readTime: "2 min read",
+    audience: "Privacy & Vanilla users",
+    icon: "draw",
+    keywords: [
+      "markup",
+      "google markup",
+      "screenshot",
+      "editor",
+      "annotate",
+      "crop",
+      "draw",
+      "zero permission",
+      "stripped",
+      "apk",
+      "privacy",
+    ],
+    downloadCard: {
+      badge: "Zero Permissions · arm64-v8a",
+      size: "7.2 MB",
+      title: "Google Markup 1.0-232 (Stripped)",
+      description:
+        "Signed with a personal release key (APK Signature Scheme v3) and verified live on POCO F7 Ultra (miro) running Android 16.",
+      filename: "Markup-stripped-arm64.apk",
+      sha256: "5229e18333fab928f1e01a02c21b7e3aaaf591522b47fe548c7d2907dfd6af0c",
+      downloadUrl:
+        "https://github.com/Advancefeescam/markup-stripped/releases/download/v1.0-232-stripped/Markup-stripped-arm64.apk",
+      releaseUrl:
+        "https://github.com/Advancefeescam/markup-stripped/releases/tag/v1.0-232-stripped",
+      repoUrl: "https://github.com/Advancefeescam/markup-stripped",
+    },
+    sections: [
+      {
+        heading: "Why use this build",
+        paragraphs: [
+          "AxionOS ships strictly Vanilla without Google apps, which leaves out Google's smooth screenshot annotation editor. This stripped repack of com.google.android.markup (1.0-232, minAPI 35, arm64-v8a) gives you the native pen, highlighter, text, and crop tools completely offline with zero permissions and no Play Services dependency.",
+        ],
+      },
+      {
+        heading: "What was stripped from AndroidManifest.xml",
+        bullets: [
+          "Removed com.google.android.markup.remix.permission.SAVE_STICKER (declared and requested).",
+          "Removed legacy com.google.android.markup.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION (unused on Android 15+).",
+          "Removed the <queries> block for com.google.android.apps.pixel.creativeassistant (handled cleanly in code when absent).",
+          "Removed exported com.google.android.markup.sticker.StickerActivity.",
+          "Removed com.google.android.gms.version metadata and com.google.android.build.data.PropertiesServiceHolder service.",
+          "Kept only AnnotateActivity (ACTION_EDIT for image/*) and androidx.core.content.FileProvider so saving and returning edited screenshots works normally.",
+        ],
+        command: {
+          label: "Verified with aapt2 dump permissions",
+          code: "package: com.google.android.markup\n# (0 declared permissions, 0 requested permissions)",
+        },
+      },
+      {
+        heading: "How to install and use",
+        bullets: [
+          "Download Markup-stripped-arm64.apk above and install it directly on your phone, or install over USB via ADB.",
+          "Take a screenshot and tap Edit (or choose Edit from your gallery app), then pick Markup as the image editor.",
+          "Markup has no launcher icon on the home screen by design; it activates whenever an app fires an image ACTION_EDIT intent.",
+        ],
+        command: {
+          label: "Install via ADB (optional)",
+          code: "adb install -r Markup-stripped-arm64.apk",
+        },
+        alert: {
+          tone: "note",
+          prefix: "Verify or rebuild yourself:",
+          text: "The exact manifest patch and PowerShell repack script are published in the public Advancefeescam/markup-stripped repository if you prefer to strip and sign the APK with your own keystore.",
+        },
+      },
+    ],
   },
   {
     slug: "ota-updates",

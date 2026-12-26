@@ -18,6 +18,7 @@ import "@m3e/icons/outlined/dark_mode";
 import "@m3e/icons/outlined/delete";
 import "@m3e/icons/outlined/devices";
 import "@m3e/icons/outlined/download";
+import "@m3e/icons/outlined/draw";
 import "@m3e/icons/outlined/error";
 import "@m3e/icons/outlined/flip";
 import "@m3e/icons/outlined/folder_open";

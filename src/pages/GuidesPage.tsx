@@ -7,6 +7,7 @@ import { BrandIcon } from "../components/BrandMarks";
 import { CodeBlock } from "../components/CodeBlock";
 import { WikiAlert } from "../components/WikiAlert";
 import type { PageRoute } from "../components/TopNav";
+import { copyToClipboard } from "../utils/clipboard";
 
 type CategoryFilter = "All" | GuideCategory;
 type BackupTrack = "unrooted" | "rooted";
@@ -371,6 +372,77 @@ function StandardGuideArticle({
         <h1 className="wiki-title">{article.title}</h1>
         <p className="wiki-lead">{article.summary}</p>
 
+        {article.downloadCard && (
+          <article className="dl-card dl-card--featured" style={{ marginTop: 18 }}>
+            <div className="dl-card__head">
+              <div className="dl-card__badges">
+                <span className="dl-badge dl-badge--primary">{article.downloadCard.badge}</span>
+                <span className="dl-size">{article.downloadCard.size}</span>
+              </div>
+              <h2 className="dl-card__title">{article.downloadCard.title}</h2>
+              <p className="dl-card__desc">{article.downloadCard.description}</p>
+            </div>
+
+            <div className="dl-meta-box">
+              <div className="dl-meta-row">
+                <span>File</span>
+                <code translate="no">{article.downloadCard.filename}</code>
+              </div>
+              <div className="dl-meta-row">
+                <span>SHA-256</span>
+                <code translate="no">{article.downloadCard.sha256}</code>
+              </div>
+            </div>
+
+            <div className="dl-card__actions">
+              <M3eButton
+                id="guide-dl-primary"
+                variant="filled"
+                size="small"
+                href={article.downloadCard.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <M3eIcon slot="icon" name="download" />
+                Download APK
+              </M3eButton>
+              <M3eButton
+                variant="outlined"
+                size="small"
+                href={article.downloadCard.releaseUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <M3eIcon slot="icon" name="open_in_new" />
+                GitHub Release
+              </M3eButton>
+              <M3eButton
+                variant="text"
+                size="small"
+                onClick={() =>
+                  copyToClipboard(
+                    `${article.downloadCard!.sha256}  ${article.downloadCard!.filename}`,
+                    `Copied SHA-256 for ${article.downloadCard!.filename}`,
+                  )
+                }
+              >
+                <M3eIcon slot="icon" name="content_copy" />
+                Copy SHA-256
+              </M3eButton>
+              <M3eButton
+                variant="text"
+                size="small"
+                href={article.downloadCard.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <M3eIcon slot="icon" name="code" />
+                Build script
+              </M3eButton>
+            </div>
+          </article>
+        )}
+
         <div className="guide-article-body">
           {article.sections?.map((sec) => (
             <section key={sec.heading} className="page-section">
@@ -430,6 +502,7 @@ export function GuidesPage({ slug, onOpenGuide, onNavigate, onOpenSearch }: Guid
     "All",
     "Backup & Migration",
     "Root & Security",
+    "Apps & Extras",
     "Updates & Recovery",
   ];
 
