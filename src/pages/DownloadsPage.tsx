@@ -228,7 +228,7 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
               <h2 className="dl-card__title">OTA Sideload ZIP</h2>
               <p className="dl-card__desc">
                 Standard Virtual A/B package for manual <code>adb sideload</code> in Axion
-                Recovery. Future updates arrive automatically in Settings &gt; System &gt; Updater.
+                Recovery. The built-in updater integration is present, but the public feed is currently empty. Install updates manually until a signed OTA entry is published.
               </p>
             </div>
 
