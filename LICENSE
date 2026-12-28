@@ -1,0 +1,15 @@
+Copyright (c) 2026 Advancefeescam. All rights reserved.
+
+This repository is publicly viewable for transparency and reference, and hosts
+the static documentation site and WebUSB installer for unofficial AxionOS builds
+for POCO F7 Ultra (miro).
+
+No license is granted to copy, fork, modify, redistribute, rehost, or use the
+original source code, WebUSB flashing engine, UI components, artwork, or written
+documentation in this repository, in whole or in part, without prior written
+permission from the copyright holder.
+
+This copyright notice applies strictly to original material authored for this
+repository. Third-party open-source libraries, fonts, icons, and trademarks
+referenced or bundled at build time remain the property of their respective
+owners and are governed by their original licenses (see NOTICE.md).
