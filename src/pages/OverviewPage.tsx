@@ -28,51 +28,89 @@ interface StoryChapter {
 const STORY_CHAPTERS: StoryChapter[] = [
   {
     id: "lockscreen",
-    label: "Security & Fingerprint",
+    label: "Security and fingerprint",
     heading: "Ultrasonic fingerprint and Enforcing SELinux.",
-    body: "The under-display ultrasonic fingerprint reader, lockscreen PIN, and Enforcing SELinux work out of the box after a clean flash on HyperOS 3 firmware.",
-    facts: ["Ultrasonic fingerprint", "SELinux Enforcing", "Signed user build"],
+    body: "The Goodix under-display ultrasonic sensor, hardware-backed lockscreen PIN, and Enforcing SELinux work out of the box after a clean flash on HyperOS 3 firmware.",
+    facts: ["Goodix ultrasonic UDFPS", "SELinux Enforcing", "Private release-keys"],
     pose: { screen: "lockscreen", yaw: -0.08, pitch: 0.02, distance: 0.365 },
     mobileImage: SCREEN_SOURCES.lockscreen.src,
     mobileAlt: "AxionOS v2.9 lockscreen with ultrasonic fingerprint ring on POCO F7 Ultra",
   },
   {
     id: "vanilla",
-    label: "Vanilla Android",
+    label: "Vanilla and Privacy flavors",
     heading: "No preinstalled Google apps or Xiaomi bloat.",
-    body: "Only core system apps are preinstalled. Pick the Privacy build for Vanadium WebView and non-Google network defaults, or the Vanilla build if you want to sideload MindTheGapps.",
-    facts: ["No Google apps included", "Vanilla or Privacy flavor", "Optional MindTheGapps"],
+    body: "Only core system apps ship preinstalled. Choose Privacy for Vanadium WebView, GrapheneOS SUPL, Quad9 DNS, and blocked DSU endpoints, or Vanilla if you plan to sideload MindTheGapps or NikGapps.",
+    facts: ["No preinstalled GApps", "Vanilla or Privacy channel", "MindTheGapps & NikGapps ready"],
     pose: { screen: "drawer", yaw: 0.2, pitch: -0.02, distance: 0.356 },
     mobileImage: SCREEN_SOURCES.drawer.src,
     mobileAlt: "AxionOS v2.9 app drawer on POCO F7 Ultra",
   },
   {
     id: "display",
-    label: "Display & Connectivity",
-    heading: "120 Hz AMOLED, stereo audio, and full radio support.",
-    body: "The 6.67-inch 2K 120 Hz screen, auto-brightness, stereo speakers, volume steps, and vibration all work properly alongside Wi-Fi 7, Bluetooth audio, NFC, IR blaster, and VoLTE.",
-    facts: ['6.67" 2K 120 Hz AMOLED', "Stereo audio & haptics", "Wi-Fi 7, NFC, IR & VoLTE"],
+    label: "Display and radios",
+    heading: "60, 90, and 120 Hz AMOLED with calibrated brightness.",
+    body: "Native Minimum and Peak refresh rate pickers let the 6.67-inch 2K panel idle at 60 Hz and scale to 120 Hz while scrolling, paired with smooth auto-brightness, stereo speakers, Wi-Fi 7, NFC, IR blaster, and VoLTE.",
+    facts: ["60 / 90 / 120 Hz controls", "Adaptive Brightness learning", "Wi-Fi 7, NFC, IR & VoLTE"],
     pose: { screen: "quicksettings", yaw: -0.18, pitch: 0.025, distance: 0.356 },
     mobileImage: SCREEN_SOURCES.quicksettings.src,
     mobileAlt: "AxionOS v2.9 Quick Settings panel on POCO F7 Ultra",
   },
   {
     id: "camera",
-    label: "Cameras",
-    heading: "Stock MiuiCamera alongside Camera2.",
-    body: "Stock MiuiCamera is included for 4K60 and 8K24 video, Pro mode, Portrait, Panorama, and all three rear lenses plus the 32 MP front camera. Camera2 apps like Aperture and banking QR scanners work alongside it.",
+    label: "Camera stack",
+    heading: "Stock MiuiCamera alongside open-source Camera2.",
+    body: "Stock HyperOS 3 MiuiCamera runs with all 68 Hexagon v79 BitML NPU models for 4K60, 8K24, Pro, Portrait, and all three rear lenses. Aperture and third-party Camera2 apps switch cleanly without provider crashes or stuck CPU load.",
     facts: ["50 + 50 + 32 MP rear, 32 MP front", "4K60 & 8K24 video", "MiuiCamera + Camera2"],
     pose: { screen: "home", yaw: Math.PI + 0.16, pitch: 0.03, distance: 0.35 },
   },
   {
     id: "longevity",
-    label: "Battery & Updates",
-    heading: "Charging limit, battery health, and OTA updates.",
-    body: "Charging Control lets you cap charging on the 5300 mAh battery, Device Diagnostics reads battery health and cycle count, and updates install through Settings > System > Updater.",
-    facts: ["5300 mAh battery", "Charging limit & health", "Built-in OTA updates"],
+    label: "Battery and updates",
+    heading: "Charge limit, battery health, and dual-channel OTA.",
+    body: "Charging Control caps charge levels on the 5300 mAh battery, Device Diagnostics reports accurate battery health and cycles, and updates stream directly from SourceForge mirrors in System updates.",
+    facts: ["5300 mAh + charge limit", "Battery health & cycle count", "SourceForge OTA updates"],
     pose: { screen: "about", yaw: 0.04, pitch: 0.0, distance: 0.36 },
     mobileImage: SCREEN_SOURCES.about.src,
     mobileAlt: "AxionOS v2.9 device overview showing POCO F7 Ultra and Snapdragon 8 Elite",
+  },
+];
+
+const DOC_LINKS: Array<{
+  route: PageRoute;
+  href: string;
+  title: string;
+  summary: string;
+}> = [
+  {
+    route: "install",
+    href: "#/install",
+    title: "WebUSB & CLI Installation",
+    summary: "Flash Privacy, Vanilla, or Vanilla with GApps directly from Chrome or Edge, or follow the manual terminal steps.",
+  },
+  {
+    route: "guides",
+    href: "#/guides",
+    title: "Backup, Rooting & Recovery Guides",
+    summary: "Unrooted & NeoBackup migrations, KernelSU-Next / Magisk WebUSB root flasher, OTA survival, and HyperOS rollback.",
+  },
+  {
+    route: "downloads",
+    href: "#/downloads",
+    title: "Downloads, Checksums & Hardware Status",
+    summary: "Signed Fastboot and OTA packages on SourceForge + Google Drive mirrors, SHA-256 hashes, and live hardware test notes.",
+  },
+  {
+    route: "modules",
+    href: "#/modules",
+    title: "Architecture & Privacy Modules",
+    summary: "How the core SM8750 bring-up, stock MiuiCamera runtime, and modular vendor/privacy layer fit together.",
+  },
+  {
+    route: "build",
+    href: "#/build",
+    title: "Build from Source (WSL 2) & FAQ",
+    summary: "Sync lineage-23.2, apply all 67 patches across 12 repositories, run the 51-check validator, and package Fastboot ZIPs.",
   },
 ];
 
@@ -87,7 +125,6 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
 
   const poses = useMemo(() => STORY_CHAPTERS.map((c) => c.pose), []);
 
-  // Continuous pixel-accurate scroll progress across the 5 POCO F7 Ultra chapters
   useEffect(() => {
     let rafId = 0;
 
@@ -153,24 +190,23 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
 
   const activeChapter = STORY_CHAPTERS[activeIndex] ?? STORY_CHAPTERS[0];
 
+  const leftSpecCategories = device.specCategories.slice(0, 2);
+  const rightSpecCategories = device.specCategories.slice(2, 4);
+
   return (
     <div className="overview-root">
-      {/* Opening */}
+      {/* Compact Editorial Opening */}
       <section className="ax-opening" aria-labelledby="hero-heading">
         <div className="container ax-opening__inner">
-          <p className="ax-opening__meta">
-            <span translate="no">{device.fullName}</span> (<code translate="no">{device.codename}</code>) · {rom.androidVersion}
-          </p>
-
           <h1 id="hero-heading" className="ax-opening__title" translate="no">
-            AxionOS <span>2.9</span>
+            AxionOS 2.9 NOESIS
           </h1>
 
           <p className="ax-opening__lead">
-            Unofficial <span translate="no">AxionOS v2.9 NOESIS</span> build for the{" "}
-            <span translate="no">{device.name}</span> on{" "}
-            <span translate="no">{device.firmwareBaseline}</span> firmware. Ships Vanilla without
-            Google apps, with stock MiuiCamera included and an optional Privacy build.
+            Unofficial Android 16 QPR2 build for Xiaomi POCO F7 Ultra and Redmi K80 Pro (
+            <code translate="no">{device.codename}</code>) on{" "}
+            <span translate="no">{device.firmwareBaseline}</span> firmware, with stock MiuiCamera,
+            dual-channel OTA updates, and a browser WebUSB installer.
           </p>
 
           <div className="ax-opening__actions">
@@ -184,7 +220,8 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
                 onNavigate("install");
               }}
             >
-              Install guide
+              <M3eIcon slot="icon" name="usb" />
+              Install in browser
             </M3eButton>
             <M3eButton
               id="hero-downloads-btn"
@@ -200,6 +237,25 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
               Downloads &amp; status
             </M3eButton>
           </div>
+
+          <dl className="ax-opening__facts" aria-label="Latest release summary">
+            <div>
+              <dt>Release</dt>
+              <dd>{rom.releaseDate}</dd>
+            </div>
+            <div>
+              <dt>Base</dt>
+              <dd translate="no">Android 16 QPR2</dd>
+            </div>
+            <div>
+              <dt>Kernel</dt>
+              <dd translate="no">Linux 6.6.118 GKI</dd>
+            </div>
+            <div>
+              <dt>Security</dt>
+              <dd>SELinux Enforcing</dd>
+            </div>
+          </dl>
         </div>
       </section>
 
@@ -218,7 +274,6 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
                   }}
                   className={`ax-chapter ${isActive ? "ax-chapter--active" : ""}`}
                 >
-                  <p className="ax-chapter__label">{chapter.label}</p>
                   <h2 className="ax-chapter__heading">{chapter.heading}</h2>
                   <p className="ax-chapter__body">{chapter.body}</p>
                   <ul className="ax-chapter__facts" aria-label={`${chapter.label} highlights`}>
@@ -299,146 +354,103 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
         </div>
       </section>
 
-      {/* Documentation Links & Complete Categorized Specifications */}
+      {/* Flat Editorial Documentation Index & Flavor Comparison */}
       <section className="overview-main-section">
         <div className="container">
           <div className="overview-docs-grid">
             <div className="overview-prose">
               <h2 className="wiki-h2">Documentation</h2>
-              <ul className="wiki-list">
-                <li>
+              <nav className="editorial-index" aria-label="Documentation sections">
+                {DOC_LINKS.map((item) => (
                   <a
-                    href="#/install"
+                    key={item.route}
+                    href={item.href}
+                    className="editorial-index__row"
                     onClick={(e) => {
                       e.preventDefault();
-                      onNavigate("install");
+                      onNavigate(item.route);
                     }}
                   >
-                    <strong>Installation guide</strong>
+                    <span className="editorial-index__copy">
+                      <strong className="editorial-index__title">{item.title}</strong>
+                      <span className="editorial-index__desc">{item.summary}</span>
+                    </span>
+                    <M3eIcon name="chevron_right" className="editorial-index__arrow" />
                   </a>
-                  : clean flash steps for Privacy, Vanilla, or Vanilla with MindTheGapps.
-                </li>
-                <li>
-                  <a
-                    href="#/guides"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate("guides");
-                    }}
-                  >
-                    <strong>Guides, backup &amp; rooting</strong>
-                  </a>
-                  : unrooted &amp; NeoBackup migration, KernelSU-Next / Magisk rooting, OTA survival, and HyperOS rollback.
-                </li>
-                <li>
-                  <a
-                    href="#/modules"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate("modules");
-                    }}
-                  >
-                    <strong>Architecture &amp; privacy options</strong>
-                  </a>
-                  : how the core ROM, MiuiCamera, and optional privacy overlay fit together.
-                </li>
-                <li>
-                  <a
-                    href="#/downloads"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate("downloads");
-                    }}
-                  >
-                    <strong>Downloads &amp; hardware status</strong>
-                  </a>
-                  : signed release files, SHA-256 checksums, hardware test status, and release notes.
-                </li>
-                <li>
-                  <a
-                    href="#/build"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      onNavigate("build");
-                    }}
-                  >
-                    <strong>Build from source &amp; FAQ</strong>
-                  </a>
-                  : WSL 2 build instructions, patch setup, and returning to stock HyperOS 3.
-                </li>
-              </ul>
+                ))}
+              </nav>
             </div>
 
             <div className="overview-prose">
-              <h2 className="wiki-h2">Build flavors</h2>
-              <p>
-                Both builds share the same kernel, SELinux policy, ultrasonic fingerprint stack, and
-                camera apps. Choose the one that fits how you use Android:
+              <h2 className="wiki-h2">Two isolated build flavors</h2>
+              <p className="wiki-muted">
+                Both flavors share the exact same kernel, SELinux policy, ultrasonic fingerprint
+                stack, and stock MiuiCamera. Each ships its own Updater channel so builds never
+                cross-flash.
               </p>
-              <ul className="wiki-list">
-                <li>
-                  <strong>Privacy + MiuiCamera:</strong> includes Vanadium WebView, GrapheneOS SUPL
-                  proxy, Quad9 DNS, and disables ROM analytics and Google connectivity checks.
-                </li>
-                <li>
-                  <strong>Vanilla + MiuiCamera:</strong> uses standard AOSP WebView and network
-                  settings. Use this build if you plan to sideload MindTheGapps.
-                </li>
-              </ul>
+
+              <div className="flavor-compare-list">
+                <div className="flavor-compare-item">
+                  <div className="flavor-compare-item__head">
+                    <strong>Privacy + MiuiCamera</strong>
+                    <span className="dl-size">De-Googled</span>
+                  </div>
+                  <p>
+                    Includes Vanadium WebView, GrapheneOS SUPL proxy, Quad9 fallback DNS, non-Google
+                    captive portal and NTP, blocked DSU Loader, and telemetry stripped. Do not flash
+                    GApps on this build.
+                  </p>
+                </div>
+
+                <div className="flavor-compare-item">
+                  <div className="flavor-compare-item__head">
+                    <strong>Vanilla + MiuiCamera</strong>
+                    <span className="dl-size">FOSS or GApps</span>
+                  </div>
+                  <p>
+                    Standard AOSP WebView and networking defaults with zero preinstalled Google
+                    apps. Use as-is for pure FOSS, or sideload MindTheGapps or NikGapps (Android 16
+                    ARM64) for Play Store, RCS, and Android Auto.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
 
+          {/* Balanced Specifications Section (Horizontal ROM Bar + 2x2 Hardware Grid — Zero Void) */}
           <div className="specs-section" id="specifications">
             <div className="specs-section__head">
               <h2 className="wiki-h2">Device &amp; ROM specifications</h2>
               <p className="wiki-muted">
-                Hardware specifications for the{" "}
-                <span translate="no">{device.fullName}</span> (<code translate="no">{device.codename}</code>)
-                paired with this <span translate="no">{rom.name}</span> build.
+                Verified hardware specifications for the{" "}
+                <span translate="no">{device.fullName}</span> (
+                <code translate="no">{device.codename}</code>) paired with this{" "}
+                <span translate="no">{rom.name}</span> release.
               </p>
             </div>
 
-            <div className="specs-layout">
-              <div className="specs-card specs-card--hardware">
-                <div className="specs-card__header">
-                  <h3 className="specs-card__title">Hardware Specifications</h3>
-                  <span className="specs-card__sub" translate="no">
-                    Xiaomi POCO F7 Ultra (miro)
-                  </span>
+            {/* Full-width ROM & Build Summary Bar */}
+            <div className="rom-spec-bar" aria-label="ROM and build metadata">
+              {device.romSpecs.map((row) => (
+                <div key={row.label} className="rom-spec-cell">
+                  <span className="rom-spec-cell__label">{row.label}</span>
+                  <strong className="rom-spec-cell__val">{row.value}</strong>
                 </div>
+              ))}
+            </div>
 
-                <table className="specs-table">
-                  <caption className="visually-hidden">
-                    Xiaomi POCO F7 Ultra hardware specifications
-                  </caption>
-                  <tbody>
-                    {device.specCategories.map((category) => (
-                      <SpecCategoryBlock key={category.title} category={category} />
-                    ))}
-                  </tbody>
-                </table>
+            {/* Balanced 2-Column Hardware Specification Grid */}
+            <div className="specs-balanced-grid">
+              <div className="specs-column">
+                {leftSpecCategories.map((category) => (
+                  <SpecCategoryTable key={category.title} category={category} />
+                ))}
               </div>
-
-              <aside className="specs-card specs-card--rom" aria-label="ROM and build information">
-                <div className="specs-card__header">
-                  <h3 className="specs-card__title">ROM &amp; Build Info</h3>
-                  <span className="specs-card__sub" translate="no">
-                    {rom.branch}
-                  </span>
-                </div>
-
-                <table className="specs-table specs-table--compact">
-                  <caption className="visually-hidden">AxionOS v2.9 NOESIS build details</caption>
-                  <tbody>
-                    {device.romSpecs.map((row) => (
-                      <tr key={row.label}>
-                        <th scope="row">{row.label}</th>
-                        <td>{row.value}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </aside>
+              <div className="specs-column">
+                {rightSpecCategories.map((category) => (
+                  <SpecCategoryTable key={category.title} category={category} />
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -447,24 +459,22 @@ export function OverviewPage({ onNavigate }: OverviewPageProps) {
   );
 }
 
-function SpecCategoryBlock({
+function SpecCategoryTable({
   category,
 }: {
   category: { title: string; rows: Array<{ label: string; value: string }> };
 }) {
   return (
-    <>
-      <tr className="specs-table__group">
-        <th colSpan={2} scope="colgroup">
-          {category.title}
-        </th>
-      </tr>
-      {category.rows.map((row) => (
-        <tr key={`${category.title}-${row.label}`}>
-          <th scope="row">{row.label}</th>
-          <td>{row.value}</td>
-        </tr>
-      ))}
-    </>
+    <section className="spec-group" aria-label={category.title}>
+      <h3 className="spec-group__title">{category.title}</h3>
+      <dl className="spec-dl">
+        {category.rows.map((row) => (
+          <div key={`${category.title}-${row.label}`} className="spec-dl__row">
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

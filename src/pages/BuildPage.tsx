@@ -39,7 +39,7 @@ export function BuildPage({ onNavigate }: BuildPageProps) {
           <div>
             <h1 className="wiki-title">Build from Source &amp; FAQ</h1>
             <p className="wiki-lead page-head-lead">
-              Reproducible WSL 2 build pipeline via <code>{repositories.coreRepoName}</code>: 60
+              Reproducible WSL 2 build pipeline via <code>{repositories.coreRepoName}</code>: 67
               ordered patches across 12 repositories, a 51-check tree validator, and direct WebUSB
               Fastboot packaging.
             </p>
@@ -86,7 +86,7 @@ export function BuildPage({ onNavigate }: BuildPageProps) {
             />
             <CommandStep
               index={2}
-              title="Apply 60 patches, fetch companion APKs, and validate tree"
+              title="Apply 67 patches, fetch companion APKs, and validate tree"
               description="Applies the ordered patch series across 12 repos, fetches Vanadium & MiuiCamera APKs once, and expects 51/51 PASS."
               command={`~/miro-axion-16/patches/apply-patches.sh ~/axion\n~/axion/vendor/privacy/scripts/fetch-vanadium.sh\n~/axion/vendor/xiaomi/miuicamera/scripts/fetch-apk.sh\npython3 ~/miro-axion-16/tools/validate-miro-tree.py --root ~/axion --manifest ~/miro-axion-16/manifest/miro.xml`}
             />
@@ -127,12 +127,12 @@ export function BuildPage({ onNavigate }: BuildPageProps) {
             code={`{
   "response": [
     {
-      "datetime": 1798233997,
-      "filename": "axion-2.9-NOESIS-20261225-UNOFFICIAL-VANILLA-miro.zip",
+      "datetime": 1798496073,
+      "filename": "axion-2.9-NOESIS-20261228-UNOFFICIAL-VANILLA-miro.zip",
       "id": "<sha256-of-ota-zip>",
       "romtype": "UNOFFICIAL",
-      "size": 3931954839,
-      "url": "https://mirror.example.com/axion-2.9-NOESIS-20261225-UNOFFICIAL-VANILLA-miro.zip",
+      "size": 3931889871,
+      "url": "https://downloads.sourceforge.net/project/axion-miro/vanilla/axion-2.9-NOESIS-20261228-UNOFFICIAL-VANILLA-miro.zip",
       "version": "2.9"
     }
   ]

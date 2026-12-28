@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { M3eDivider } from "@m3e/react/divider";
 import { M3eIcon } from "@m3e/react/icon";
 import { M3eIconButton } from "@m3e/react/icon-button";
@@ -51,6 +51,10 @@ export function TopNav({
   onMonetChange,
 }: TopNavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [route]);
 
   const currentModeIcon =
     mode === "light" ? "light_mode" : mode === "oled" ? "contrast" : "dark_mode";

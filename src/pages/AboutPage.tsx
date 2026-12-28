@@ -71,60 +71,101 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
         </div>
 
         <h2 className="wiki-h2">Project repositories</h2>
-        <div
-          className="wiki-table-wrap"
-          tabIndex={0}
-          role="region"
-          aria-label="Project repositories"
-        >
-          <table className="wiki-table">
-            <caption className="visually-hidden">Project repositories</caption>
-            <thead>
-              <tr>
-                <th scope="col">Repository</th>
-                <th scope="col">Scope</th>
-                <th scope="col">Access</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">
-                  <a href={repositories.wikiRepoUrl} target="_blank" rel="noopener noreferrer">
-                    {repositories.wikiRepoName}
-                  </a>
-                </th>
-                <td className="wiki-table__muted">Static documentation &amp; 3D showcase wiki</td>
-                <td className="wiki-table__muted">Public</td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <code>{repositories.coreRepoName}</code>
-                </th>
-                <td className="wiki-table__muted">
-                  60 modular patches, local manifest, 51-check validator &amp; WSL 2 build scripts
-                </td>
-                <td className="wiki-table__muted">Private</td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <code>{repositories.privacyRepoName}</code>
-                </th>
-                <td className="wiki-table__muted">
-                  Opt-in modular privacy overlay (Vanadium, GrapheneOS SUPL, Quad9)
-                </td>
-                <td className="wiki-table__muted">Private</td>
-              </tr>
-              <tr>
-                <th scope="row">
-                  <code>{repositories.miuiCameraRepoName}</code>
-                </th>
-                <td className="wiki-table__muted">
-                  MiuiCamera MIVI v4.0 + HyperOS 3 Adaptive Icon RRO overlay
-                </td>
-                <td className="wiki-table__muted">Private</td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="status-desktop-table">
+          <div
+            className="wiki-table-wrap"
+            tabIndex={0}
+            role="region"
+            aria-label="Project repositories"
+          >
+            <table className="wiki-table">
+              <caption className="visually-hidden">Project repositories</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Repository</th>
+                  <th scope="col">Scope</th>
+                  <th scope="col">Access</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <a href={repositories.wikiRepoUrl} target="_blank" rel="noopener noreferrer">
+                      {repositories.wikiRepoName}
+                    </a>
+                  </th>
+                  <td className="wiki-table__muted">Static documentation &amp; 3D showcase wiki</td>
+                  <td className="wiki-table__muted">Public</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>{repositories.coreRepoName}</code>
+                  </th>
+                  <td className="wiki-table__muted">
+                    67 modular patches, local manifest, 51-check validator &amp; WSL 2 build scripts
+                  </td>
+                  <td className="wiki-table__muted">Private</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>{repositories.privacyRepoName}</code>
+                  </th>
+                  <td className="wiki-table__muted">
+                    Opt-in modular privacy overlay (Vanadium, GrapheneOS SUPL, Quad9)
+                  </td>
+                  <td className="wiki-table__muted">Private</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    <code>{repositories.miuiCameraRepoName}</code>
+                  </th>
+                  <td className="wiki-table__muted">
+                    MiuiCamera MIVI v4.0 + HyperOS 3 Adaptive Icon RRO overlay
+                  </td>
+                  <td className="wiki-table__muted">Private</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="status-mobile-list">
+          <div className="status-mobile-row">
+            <div className="status-mobile-row__head">
+              <a href={repositories.wikiRepoUrl} target="_blank" rel="noopener noreferrer">
+                {repositories.wikiRepoName}
+              </a>
+              <span className="status-label status-label--verified">Public</span>
+            </div>
+            <p className="status-mobile-row__detail">Static documentation &amp; 3D showcase wiki</p>
+          </div>
+          <div className="status-mobile-row">
+            <div className="status-mobile-row__head">
+              <code>{repositories.coreRepoName}</code>
+              <span className="status-label status-label--optin">Private</span>
+            </div>
+            <p className="status-mobile-row__detail">
+              67 modular patches, local manifest, 51-check validator &amp; WSL 2 build scripts
+            </p>
+          </div>
+          <div className="status-mobile-row">
+            <div className="status-mobile-row__head">
+              <code>{repositories.privacyRepoName}</code>
+              <span className="status-label status-label--optin">Private</span>
+            </div>
+            <p className="status-mobile-row__detail">
+              Opt-in modular privacy overlay (Vanadium, GrapheneOS SUPL, Quad9)
+            </p>
+          </div>
+          <div className="status-mobile-row">
+            <div className="status-mobile-row__head">
+              <code>{repositories.miuiCameraRepoName}</code>
+              <span className="status-label status-label--optin">Private</span>
+            </div>
+            <p className="status-mobile-row__detail">
+              MiuiCamera MIVI v4.0 + HyperOS 3 Adaptive Icon RRO overlay
+            </p>
+          </div>
         </div>
 
         <h2 className="wiki-h2">Privacy of this website</h2>

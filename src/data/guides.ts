@@ -207,11 +207,16 @@ export const GUIDE_ARTICLES: GuideArticle[] = [
           "Vanilla and Privacy builds ship separate Updater overlay packages (UpdaterOverlayMiro and UpdaterOverlayMiroPrivacy). Your phone only checks the feed for the flavor you installed, so a Privacy install will never offer a Vanilla build or vice versa.",
           "Future updates arrive directly in Settings > System > Updater and install to the inactive Virtual A/B slot in the background while you keep using the phone.",
         ],
+        alert: {
+          tone: "tip",
+          prefix: "Keep 'Delete updates when installed' OFF:",
+          text: "In System updates > menu (⋮) > Preferences, leave 'Delete updates when installed' disabled. With auto-delete enabled, an upstream Updater UI quirk resets the finished card from Reboot back to Download right after installation completes. If you ever see that happen, the new slot is already installed — cancel/delete the duplicate download and reboot normally.",
+        },
       },
       {
-        heading: "Preserving MindTheGapps on Vanilla",
+        heading: "Preserving GApps (MindTheGapps / NikGapps) on Vanilla",
         paragraphs: [
-          "MindTheGapps includes an addon.d survival script that automatically backs up and restores Google Play Services during every OTA update. You do not need to re-sideload MindTheGapps after an OTA.",
+          "Both MindTheGapps and NikGapps include addon.d survival scripts that automatically back up and restore Google apps during every OTA update. You do not need to re-sideload GApps after an OTA.",
         ],
         alert: {
           tone: "note",

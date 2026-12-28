@@ -59,6 +59,7 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
   const [flavorTab, setFlavorTab] = useState<ReleaseTab>("privacy");
   const [filter, setFilter] = useState<StatusFilter>("All");
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const { rom, device, gapps, downloads, hardwareMatrix, knownQuirks, changelog } = RELEASE_CONFIG;
 
   const fastbootArtifact =
@@ -66,6 +67,14 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
   const otaArtifact = downloads.find((d) => d.id === `axion-${flavorTab}`) ?? downloads[2];
   const flavorMeta = FLAVOR_FOLDERS[flavorTab];
   const latestRelease = changelog[0];
+
+  const handleCopySha = (id: string, sha256: string, filename: string) => {
+    void copyToClipboard(`${sha256}  ${filename}`, `Copied SHA-256 for ${filename}`);
+    setCopiedId(id);
+    window.setTimeout(() => {
+      setCopiedId((cur) => (cur === id ? null : cur));
+    }, 1800);
+  };
 
   const statusCounts = useMemo(() => {
     const counts: Record<StatusFilter, number> = {
@@ -105,8 +114,8 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
         <div className="downloads-header">
           <h1 className="wiki-title">Downloads &amp; Current Version</h1>
           <p className="wiki-lead page-head-lead">
-            Signed <code>user</code> builds for POCO F7 Ultra (<code>miro</code>) · {rom.name} ·{" "}
-            SourceForge primary &amp; Google Drive mirrors
+            Signed user builds for POCO F7 Ultra (<code translate="no">miro</code>) hosted on
+            SourceForge mirrors with Google Drive as secondary backup.
           </p>
 
           <div className="downloads-hero-actions">
@@ -139,12 +148,12 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
               rel="noopener noreferrer"
             >
               <M3eIcon slot="icon" name="open_in_new" />
-              All releases on SourceForge
+              Browse SourceForge
             </M3eButton>
           </div>
         </div>
 
-        {/* Clean inline release-status & latest-update indicator matching site aesthetic */}
+        {/* Flat inline release-status strip (zero nested cards) */}
         <section className="release-status-card" aria-label="Current release status">
           <div className="release-status-card__top">
             <div className="release-status-card__title-group">
@@ -153,7 +162,7 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                 OTA Live · {rom.releaseDate}
               </span>
               <span className="release-status-card__build">
-                {rom.name} · {rom.androidVersion}
+                {rom.name} — {rom.androidVersion}
               </span>
             </div>
 
@@ -181,14 +190,12 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
             <div className="release-stat">
               <span className="release-stat__label">Kernel &amp; SELinux</span>
               <strong className="release-stat__val">
-                {device.kernel} · {device.selinux}
+                {device.kernel}, {device.selinux}
               </strong>
             </div>
             <div className="release-stat">
-              <span className="release-stat__label">Base firmware</span>
-              <strong className="release-stat__val">
-                <code>{device.firmwareFullId}</code>
-              </strong>
+              <span className="release-stat__label">Required firmware</span>
+              <strong className="release-stat__val mono">{device.firmwareFullId}</strong>
             </div>
             <div className="release-stat">
               <span className="release-stat__label">Built-in OTA</span>
@@ -215,7 +222,7 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                     ?.scrollIntoView({ behavior: "smooth" })
                 }
               >
-                View full release history
+                Full release history
                 <M3eIcon name="keyboard_arrow_down" />
               </button>
             </div>
@@ -250,9 +257,8 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
 
         <p className="dl-flavor-note">{flavorMeta.note}</p>
 
-        {/* 2-column primary download grid for selected flavor */}
+        {/* 2-column primary download grid (flat internal hairlines, zero box-in-box) */}
         <div className="dl-primary-grid">
-          {/* Primary recommended card: WebUSB Fastboot package */}
           <article className="dl-card dl-card--featured">
             <div className="dl-card__head">
               <div className="dl-card__badges">
@@ -266,18 +272,37 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
               </p>
             </div>
 
-            <div className="dl-meta-box">
-              <div className="dl-meta-row">
-                <span>File</span>
-                <code translate="no">{fastbootArtifact.filename}</code>
+            <div className="dl-meta-flat">
+              <div className="dl-meta-line">
+                <span className="dl-meta-line__key">File</span>
+                <span className="dl-meta-line__val mono" translate="no">
+                  {fastbootArtifact.filename}
+                </span>
               </div>
-              <div className="dl-meta-row">
-                <span>SHA-256</span>
-                <code translate="no">{fastbootArtifact.sha256}</code>
+              <div className="dl-meta-line dl-meta-line--sha">
+                <span className="dl-meta-line__key">SHA-256</span>
+                <span className="dl-meta-line__val dl-meta-line__hash mono" translate="no">
+                  {fastbootArtifact.sha256}
+                </span>
+                <button
+                  type="button"
+                  className="sha-copy-btn"
+                  aria-label={`Copy SHA-256 for ${fastbootArtifact.filename}`}
+                  onClick={() =>
+                    handleCopySha(
+                      fastbootArtifact.id,
+                      fastbootArtifact.sha256,
+                      fastbootArtifact.filename,
+                    )
+                  }
+                >
+                  <M3eIcon name={copiedId === fastbootArtifact.id ? "check" : "content_copy"} />
+                  <span>{copiedId === fastbootArtifact.id ? "Copied" : "Copy"}</span>
+                </button>
               </div>
             </div>
 
-            <div className="dl-card__actions">
+            <div className="dl-card__actions dl-card__actions--pair">
               {fastbootArtifact.url && (
                 <M3eButton
                   id={`dl-${fastbootArtifact.id}`}
@@ -304,23 +329,9 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                   Google Drive
                 </M3eButton>
               )}
-              <M3eButton
-                variant="text"
-                size="small"
-                onClick={() =>
-                  copyToClipboard(
-                    `${fastbootArtifact.sha256}  ${fastbootArtifact.filename}`,
-                    `Copied SHA-256 for ${fastbootArtifact.filename}`,
-                  )
-                }
-              >
-                <M3eIcon slot="icon" name="content_copy" />
-                SHA-256
-              </M3eButton>
             </div>
           </article>
 
-          {/* Secondary card: Recovery OTA ZIP */}
           <article className="dl-card">
             <div className="dl-card__head">
               <div className="dl-card__badges">
@@ -329,25 +340,39 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
               </div>
               <h2 className="dl-card__title">OTA Sideload ZIP</h2>
               <p className="dl-card__desc">
-                Virtual A/B package for manual <code>adb sideload</code> in Axion Recovery. Already
-                running AxionOS v2.9? Install updates directly from{" "}
-                <strong>Settings &gt; System &gt; System updates</strong> (delivered from
-                SourceForge mirrors).
+                Virtual A/B archive for manual <code>adb sideload</code> in Axion Recovery. Already
+                running AxionOS v2.9? Update directly from{" "}
+                <strong>Settings &gt; System &gt; System updates</strong>.
               </p>
             </div>
 
-            <div className="dl-meta-box">
-              <div className="dl-meta-row">
-                <span>File</span>
-                <code translate="no">{otaArtifact.filename}</code>
+            <div className="dl-meta-flat">
+              <div className="dl-meta-line">
+                <span className="dl-meta-line__key">File</span>
+                <span className="dl-meta-line__val mono" translate="no">
+                  {otaArtifact.filename}
+                </span>
               </div>
-              <div className="dl-meta-row">
-                <span>SHA-256</span>
-                <code translate="no">{otaArtifact.sha256}</code>
+              <div className="dl-meta-line dl-meta-line--sha">
+                <span className="dl-meta-line__key">SHA-256</span>
+                <span className="dl-meta-line__val dl-meta-line__hash mono" translate="no">
+                  {otaArtifact.sha256}
+                </span>
+                <button
+                  type="button"
+                  className="sha-copy-btn"
+                  aria-label={`Copy SHA-256 for ${otaArtifact.filename}`}
+                  onClick={() =>
+                    handleCopySha(otaArtifact.id, otaArtifact.sha256, otaArtifact.filename)
+                  }
+                >
+                  <M3eIcon name={copiedId === otaArtifact.id ? "check" : "content_copy"} />
+                  <span>{copiedId === otaArtifact.id ? "Copied" : "Copy"}</span>
+                </button>
               </div>
             </div>
 
-            <div className="dl-card__actions">
+            <div className="dl-card__actions dl-card__actions--pair">
               {otaArtifact.url && (
                 <M3eButton
                   id={`dl-${otaArtifact.id}`}
@@ -374,33 +399,19 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                   Google Drive
                 </M3eButton>
               )}
-              <M3eButton
-                variant="text"
-                size="small"
-                onClick={() =>
-                  copyToClipboard(
-                    `${otaArtifact.sha256}  ${otaArtifact.filename}`,
-                    `Copied SHA-256 for ${otaArtifact.filename}`,
-                  )
-                }
-              >
-                <M3eIcon slot="icon" name="content_copy" />
-                SHA-256
-              </M3eButton>
             </div>
           </article>
         </div>
 
-        {/* Companion release links strip */}
-        <div className="dl-companion-strip">
-          <div className="download-req-row">
-            <div className="download-req-row__info">
+        {/* Flat hairline companion links (no nested box borders) */}
+        <div className="editorial-list-strip">
+          <div className="editorial-list-row">
+            <div className="editorial-list-row__info">
               <strong>
-                {flavorMeta.label} · Standalone Fastboot Images &amp; <code>SHA256SUMS</code>
+                {flavorMeta.label} — Standalone Fastboot Images &amp; SHA256SUMS
               </strong>
-              <span className="download-req-row__meta">
-                <code>boot.img</code>, <code>init_boot.img</code>, <code>vendor_boot.img</code>,{" "}
-                <code>dtbo.img</code>, <code>vbmeta*.img</code>, <code>recovery.img</code> (317 MB)
+              <span className="editorial-list-row__meta">
+                boot.img, init_boot.img, vendor_boot.img, dtbo.img, vbmeta*.img, recovery.img (317 MB)
               </span>
             </div>
             <div className="dl-companion-actions">
@@ -412,7 +423,7 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                 rel="noopener noreferrer"
               >
                 <M3eIcon slot="icon" name="folder_open" />
-                SourceForge images
+                SourceForge
               </M3eButton>
               <M3eButton
                 variant="text"
@@ -429,12 +440,14 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
 
           {flavorTab === "vanilla" && (
             <>
-              <div className="download-req-row">
-                <div className="download-req-row__info">
-                  <strong>Optional Google Apps · {gapps.recommendedPackage} (Recommended baseline)</strong>
-                  <span className="download-req-row__meta">
-                    LineageOS-tested minimal GApps for Play Store, RCS, and banking apps without
-                    replacing Pulse Launcher. Preserved across OTAs via <code>addon.d</code>.
+              <div className="editorial-list-row">
+                <div className="editorial-list-row__info">
+                  <strong>
+                    MindTheGapps ({gapps.recommendedPackage}) — Recommended minimal GApps
+                  </strong>
+                  <span className="editorial-list-row__meta">
+                    LineageOS-tested Play Store, RCS, and banking support without replacing Pulse
+                    Launcher. Survives OTA updates automatically via addon.d.
                   </span>
                 </div>
                 <M3eButton
@@ -449,14 +462,16 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                 </M3eButton>
               </div>
 
-              <div className="download-req-row">
-                <div className="download-req-row__info">
-                  <strong>Optional Google Apps · NikGapps Android 16 (Core / Basic / Omni / Stock / Full)</strong>
-                  <span className="download-req-row__meta">
+              <div className="editorial-list-row">
+                <div className="editorial-list-row__info">
+                  <strong>
+                    NikGapps Android 16 (Core / Basic / Omni / Stock / Full) — Complete Google suite
+                  </strong>
+                  <span className="editorial-list-row__meta">
                     Want more Google apps preinstalled than MindTheGapps? Pick{" "}
-                    <strong>NikGapps Full</strong> for the complete Google suite including Android
-                    Auto as a system app (note: Stock &amp; Full replace some AOSP/Axion apps such
-                    as the launcher unless customized via <code>nikgapps.config</code>).
+                    <strong>NikGapps Full</strong> for the full Google suite including Android Auto
+                    as a system app. Stock and Full replace some AOSP apps unless customized via
+                    nikgapps.config.
                   </span>
                 </div>
                 <M3eButton
@@ -474,7 +489,7 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
           )}
         </div>
 
-        {/* Hardware status matrix inside a crisp framed container */}
+        {/* Hardware status matrix */}
         <section className="page-section" aria-labelledby="hw-status-heading">
           <div className="section-head-split">
             <div>
@@ -482,9 +497,8 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                 Hardware verification
               </h2>
               <p className="wiki-muted">
-                Every item marked <strong>Verified</strong> has been tested live on a physical POCO
-                F7 Ultra (<code>miro</code>) running a signed <code>user</code> build with SELinux
-                Enforcing.
+                Every subsystem marked <strong>Verified</strong> has been tested live on a physical
+                POCO F7 Ultra (miro) running a signed user build with SELinux Enforcing.
               </p>
             </div>
           </div>
@@ -503,14 +517,14 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
             </M3eFilterChipSet>
           </div>
 
-          <div className="surface-frame status-desktop-table">
+          <div className="status-desktop-table">
             <div
-              className="wiki-table-wrap wiki-table-wrap--flush"
+              className="wiki-table-wrap"
               tabIndex={0}
               role="region"
               aria-label="Verified hardware matrix"
             >
-              <table className="wiki-table wiki-table--padded">
+              <table className="wiki-table">
                 <caption className="visually-hidden">
                   POCO F7 Ultra hardware verification status on AxionOS v2.9 NOESIS
                 </caption>
@@ -576,7 +590,7 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
           </h2>
           <div className="changelog-list">
             {changelog.map((entry) => (
-              <article key={entry.version} className="changelog-card">
+              <article key={entry.version} className="changelog-entry">
                 <div className="changelog-card__head">
                   <h3 className="changelog-card__title">{entry.version}</h3>
                   <span className="dl-size">{entry.date}</span>

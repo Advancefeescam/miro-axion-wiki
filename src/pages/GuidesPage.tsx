@@ -30,7 +30,7 @@ function BackupMigrationArticle({
 
   return (
     <div className="container">
-      <div className="wiki-wide-col">
+      <div className="wiki-single-col">
         <button type="button" className="text-nav-btn" onClick={onBack}>
           <M3eIcon name="chevron_left" />
           All guides
@@ -44,9 +44,8 @@ function BackupMigrationArticle({
             </div>
             <h1 className="wiki-title">Backup &amp; Migration Guide</h1>
             <p className="wiki-lead page-head-lead">
-              Clean flashing AxionOS v2.9 erases <code>/data</code> (all apps, app data, photos,
-              SMS, and 2FA keys). Choose your starting setup below to back up properly before
-              flashing.
+              Clean flashing AxionOS v2.9 erases <code>/data</code> (apps, app data, photos, SMS,
+              and 2FA keys). Pick your current setup below before wiping.
             </p>
           </div>
           <M3eButton variant="outlined" size="small" onClick={() => onNavigate("install")}>
@@ -55,7 +54,6 @@ function BackupMigrationArticle({
           </M3eButton>
         </div>
 
-        {/* Unrooted (Stock HyperOS / non-root custom ROM) vs Rooted (Custom ROM -> AxionOS) */}
         <div className="install-mode-tabs" role="tablist" aria-label="Backup track">
           <button
             id="backup-tab-unrooted"
@@ -85,8 +83,8 @@ function BackupMigrationArticle({
           <div className="guide-article-body">
             <WikiAlert tone="warning" prefix="Before wiping:">
               Remove your Google and Mi accounts in Settings before clean flashing so Factory Reset
-              Protection (FRP) does not lock you out on first boot. Never rely on{" "}
-              <code>adb backup</code>. It has been deprecated since Android 12 and silently skips
+              Protection (FRP) does not lock you out on first boot. Do not rely on{" "}
+              <code>adb backup</code> — it has been deprecated since Android 12 and silently skips
               most modern apps.
             </WikiAlert>
 
@@ -96,112 +94,100 @@ function BackupMigrationArticle({
                 Copy <code>DCIM/</code>, <code>Pictures/</code>, <code>Documents/</code>, and{" "}
                 <code>Download/</code> off the phone before formatting data.
               </p>
-              <div className="dl-primary-grid">
-                <article className="dl-card">
-                  <div className="dl-card__head">
-                    <span className="dl-badge">Wired · Fastest for large media</span>
-                    <h3 className="dl-card__title">USB File Transfer (MTP)</h3>
-                    <p className="dl-card__desc">
-                      Plug in your USB cable, swipe down the notification shade, tap{" "}
-                      <strong>Charging this device via USB</strong>, and select{" "}
-                      <strong>File Transfer</strong> to copy folders straight to your PC.
-                    </p>
-                  </div>
-                </article>
 
-                <article className="dl-card">
-                  <div className="dl-card__head">
-                    <span className="dl-badge dl-badge--primary">Wireless · Local Wi-Fi</span>
-                    <h3 className="dl-card__title localsend-title">
-                      <BrandIcon name="localsend" size={20} />
-                      <span>LocalSend</span>
-                    </h3>
-                    <p className="dl-card__desc">
-                      Open-source cross-platform file transfer over your local Wi-Fi network. Great
-                      for sending folders, APKs, and backups between phone and PC without USB
-                      cables.
-                    </p>
+              <div className="editorial-list-strip">
+                <div className="editorial-list-row">
+                  <div className="editorial-list-row__info">
+                    <strong>USB File Transfer (MTP) — Fastest for large media</strong>
+                    <span className="editorial-list-row__meta">
+                      Plug in your USB cable, swipe down the notification shade, tap{" "}
+                      <strong>Charging this device via USB</strong>, and switch to{" "}
+                      <strong>File Transfer</strong> to copy folders straight to your PC.
+                    </span>
                   </div>
-                  <div className="dl-card__actions">
-                    <M3eButton
-                      variant="outlined"
-                      size="small"
-                      href="https://localsend.org/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <M3eIcon slot="icon" name="open_in_new" />
-                      localsend.org
-                    </M3eButton>
+                </div>
+
+                <div className="editorial-list-row">
+                  <div className="editorial-list-row__info">
+                    <strong className="localsend-title">
+                      <BrandIcon name="localsend" size={18} />
+                      <span>LocalSend — Wireless over local Wi-Fi</span>
+                    </strong>
+                    <span className="editorial-list-row__meta">
+                      Open-source cross-platform file transfer over your local Wi-Fi network. Ideal
+                      for moving APKs, folders, and backups between phone and PC without cables.
+                    </span>
                   </div>
-                </article>
+                  <M3eButton
+                    variant="outlined"
+                    size="small"
+                    href="https://localsend.org/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <M3eIcon slot="icon" name="open_in_new" />
+                    localsend.org
+                  </M3eButton>
+                </div>
               </div>
             </section>
 
             <section className="page-section">
               <h2 className="wiki-h2">2. Messages, contacts, 2FA &amp; chat apps</h2>
-              <div className="surface-frame">
-                <div className="wiki-table-wrap wiki-table-wrap--flush" tabIndex={0} role="region">
-                  <table className="wiki-table wiki-table--padded">
-                    <thead>
-                      <tr>
-                        <th scope="col">Data type</th>
-                        <th scope="col">Recommended tool / method</th>
-                        <th scope="col">Notes</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <th scope="row">2FA / Authenticators</th>
-                        <td>Aegis, Ente Auth, or 2FAS encrypted export</td>
-                        <td className="wiki-table__muted">
-                          Export your encrypted vault file off the phone before wiping. Never rely
-                          on app auto-backup for 2FA seeds.
-                        </td>
-                      </tr>
-                      <tr>
-                        <th scope="row">SMS &amp; call logs</th>
-                        <td>
-                          <a
-                            href="https://github.com/tmo1/sms-ie"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            SMS Import / Export (F-Droid)
-                          </a>
-                        </td>
-                        <td className="wiki-table__muted">
-                          Open-source local JSON/ZIP export. Copy the export file to your PC and
-                          import it again on AxionOS.
-                        </td>
-                      </tr>
-                      <tr>
-                        <th scope="row">Contacts &amp; calendar</th>
-                        <td>Contacts &gt; Export to .vcf (or DAVx5 / Nextcloud)</td>
-                        <td className="wiki-table__muted">
-                          Works offline without Google Sync and imports directly into the stock
-                          AxionOS Contacts app.
-                        </td>
-                      </tr>
-                      <tr>
-                        <th scope="row">Signal &amp; WhatsApp</th>
-                        <td>Built-in local encrypted chat backup</td>
-                        <td className="wiki-table__muted">
-                          Signal: Settings &gt; Chats &gt; Chat backups (save the 30-digit
-                          passphrase!). WhatsApp: copy{" "}
-                          <code>Android/media/com.whatsapp/</code> or use cloud backup.
-                        </td>
-                      </tr>
-                      <tr>
-                        <th scope="row">Banking apps</th>
-                        <td>Re-activate fresh after install</td>
-                        <td className="wiki-table__muted">
-                          Banking tokens are bound to hardware keystore keys and cannot be
-                          transferred across wipes. Keep your bank recovery codes handy.
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
+              <div className="editorial-list-strip">
+                <div className="editorial-list-row">
+                  <div className="editorial-list-row__info">
+                    <strong>2FA &amp; Authenticators — Aegis, Ente Auth, or 2FAS export</strong>
+                    <span className="editorial-list-row__meta">
+                      Export your encrypted vault file off the phone before wiping. Never rely on
+                      cloud auto-backup for TOTP seeds.
+                    </span>
+                  </div>
+                </div>
+                <div className="editorial-list-row">
+                  <div className="editorial-list-row__info">
+                    <strong>
+                      SMS &amp; call logs —{" "}
+                      <a
+                        href="https://github.com/tmo1/sms-ie"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        SMS Import / Export (F-Droid)
+                      </a>
+                    </strong>
+                    <span className="editorial-list-row__meta">
+                      Open-source local JSON/ZIP export. Copy the export file to your PC and import
+                      it again on AxionOS.
+                    </span>
+                  </div>
+                </div>
+                <div className="editorial-list-row">
+                  <div className="editorial-list-row__info">
+                    <strong>Contacts &amp; calendar — Export to .vcf or DAVx5</strong>
+                    <span className="editorial-list-row__meta">
+                      Works offline without Google Sync and imports directly into stock AxionOS
+                      Contacts.
+                    </span>
+                  </div>
+                </div>
+                <div className="editorial-list-row">
+                  <div className="editorial-list-row__info">
+                    <strong>Signal &amp; WhatsApp — Built-in encrypted local chat backup</strong>
+                    <span className="editorial-list-row__meta">
+                      Signal: Settings &gt; Chats &gt; Chat backups (save the 30-digit passphrase).
+                      WhatsApp: copy <code>Android/media/com.whatsapp/</code> or use cloud backup.
+                    </span>
+                  </div>
+                </div>
+                <div className="editorial-list-row">
+                  <div className="editorial-list-row__info">
+                    <strong>Banking apps — Re-activate fresh after install</strong>
+                    <span className="editorial-list-row__meta">
+                      Banking tokens bind to hardware keystore keys and cannot survive a wipe. Keep
+                      your bank recovery codes ready.
+                    </span>
+                  </div>
                 </div>
               </div>
             </section>
@@ -217,8 +203,8 @@ function BackupMigrationArticle({
               <WikiAlert tone="note" prefix="Unrooted limitation:">
                 Android&apos;s non-root backup API respects each app&apos;s{" "}
                 <code>allowBackup=&quot;false&quot;</code> flag. Apps that opt out (many messaging,
-                banking, and authenticator apps) are skipped by Seedvault. If you want true 1:1
-                user-app + data backups between custom ROMs, switch to the{" "}
+                banking, and authenticator apps) are skipped by Seedvault. For true 1:1 user-app
+                backups between custom ROMs, switch to the{" "}
                 <strong>Rooted Migration (NeoBackup)</strong> tab above.
               </WikiAlert>
             </section>
@@ -234,41 +220,37 @@ function BackupMigrationArticle({
 
             <section className="page-section">
               <h2 className="wiki-h2">Recommended tools</h2>
-              <div className="dl-primary-grid">
-                <article className="dl-card dl-card--featured">
-                  <div className="dl-card__head">
-                    <span className="dl-badge dl-badge--primary">Recommended · Open-source</span>
-                    <h3 className="dl-card__title">NeoBackup</h3>
-                    <p className="dl-card__desc">
-                      Active, open-source root backup manager with zstd compression, batch backup &amp;
-                      restore, and full KernelSU-Next &amp; Magisk compatibility.
-                    </p>
+              <div className="editorial-list-strip">
+                <div className="editorial-list-row">
+                  <div className="editorial-list-row__info">
+                    <strong>NeoBackup — Recommended open-source root backup manager</strong>
+                    <span className="editorial-list-row__meta">
+                      Fast zstd compression, batch backup and restore, and full KernelSU-Next and
+                      Magisk support.
+                    </span>
                   </div>
-                  <div className="dl-card__actions">
-                    <M3eButton
-                      variant="filled"
-                      size="small"
-                      href="https://github.com/NeoApplications/Neo-Backup/releases/latest"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <M3eIcon slot="icon" name="download" />
-                      NeoBackup Releases
-                    </M3eButton>
-                  </div>
-                </article>
+                  <M3eButton
+                    variant="filled"
+                    size="small"
+                    href="https://github.com/NeoApplications/Neo-Backup/releases/latest"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <M3eIcon slot="icon" name="download" />
+                    NeoBackup
+                  </M3eButton>
+                </div>
 
-                <article className="dl-card">
-                  <div className="dl-card__head">
-                    <span className="dl-badge">Optional cloud / crypt mount</span>
-                    <h3 className="dl-card__title">RSAF + rclone (Encrypted Cloud)</h3>
-                    <p className="dl-card__desc">
-                      Pair NeoBackup with <strong>RSAF</strong> to mount an encrypted{" "}
-                      <code>rclone crypt</code> remote directly in Android&apos;s Storage Access
-                      Framework, or simply copy <code>/sdcard/NeoBackup</code> to your PC.
-                    </p>
+                <div className="editorial-list-row">
+                  <div className="editorial-list-row__info">
+                    <strong>RSAF + rclone — Optional encrypted cloud mount</strong>
+                    <span className="editorial-list-row__meta">
+                      Mount an encrypted <code>rclone crypt</code> remote inside Android&apos;s
+                      Storage Access Framework for NeoBackup, or copy{" "}
+                      <code>/sdcard/NeoBackup</code> to your PC.
+                    </span>
                   </div>
-                  <div className="dl-card__actions">
+                  <div className="dl-companion-actions">
                     <M3eButton
                       variant="outlined"
                       size="small"
@@ -277,14 +259,14 @@ function BackupMigrationArticle({
                       rel="noopener noreferrer"
                     >
                       <M3eIcon slot="icon" name="open_in_new" />
-                      RSAF GitHub
+                      RSAF
                     </M3eButton>
                     <M3eButton variant="text" size="small" onClick={() => onNavigate("root")}>
                       <M3eIcon slot="icon" name="verified_user" />
-                      Rooting Guide
+                      Root Guide
                     </M3eButton>
                   </div>
-                </article>
+                </div>
               </div>
             </section>
 
@@ -337,8 +319,7 @@ function BackupMigrationArticle({
               <WikiAlert tone="warning" prefix="Never restore System apps across ROMs:">
                 Do <strong>not</strong> back up or restore system apps, Settings storage, or
                 Qualcomm/Xiaomi vendor packages when moving from HyperOS or another custom ROM to
-                AxionOS v2.9. Restoring mismatched system databases causes crashes and bootloops.
-                Stick strictly to <strong>User apps</strong>.
+                AxionOS v2.9. Stick strictly to <strong>User apps</strong>.
               </WikiAlert>
             </section>
           </div>
@@ -355,9 +336,11 @@ function StandardGuideArticle({
   article: GuideArticle;
   onBack: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
+
   return (
     <div className="container">
-      <div className="wiki-wide-col">
+      <div className="wiki-single-col">
         <button type="button" className="text-nav-btn" onClick={onBack}>
           <M3eIcon name="chevron_left" />
           All guides
@@ -383,14 +366,34 @@ function StandardGuideArticle({
               <p className="dl-card__desc">{article.downloadCard.description}</p>
             </div>
 
-            <div className="dl-meta-box">
-              <div className="dl-meta-row">
-                <span>File</span>
-                <code translate="no">{article.downloadCard.filename}</code>
+            <div className="dl-meta-flat">
+              <div className="dl-meta-line">
+                <span className="dl-meta-line__key">File</span>
+                <span className="dl-meta-line__val mono" translate="no">
+                  {article.downloadCard.filename}
+                </span>
               </div>
-              <div className="dl-meta-row">
-                <span>SHA-256</span>
-                <code translate="no">{article.downloadCard.sha256}</code>
+              <div className="dl-meta-line dl-meta-line--sha">
+                <span className="dl-meta-line__key">SHA-256</span>
+                <span className="dl-meta-line__val dl-meta-line__hash mono" translate="no">
+                  {article.downloadCard.sha256}
+                </span>
+                <button
+                  type="button"
+                  className="sha-copy-btn"
+                  aria-label="Copy APK SHA-256"
+                  onClick={() => {
+                    void copyToClipboard(
+                      `${article.downloadCard!.sha256}  ${article.downloadCard!.filename}`,
+                      `Copied SHA-256 for ${article.downloadCard!.filename}`,
+                    );
+                    setCopied(true);
+                    window.setTimeout(() => setCopied(false), 1800);
+                  }}
+                >
+                  <M3eIcon name={copied ? "check" : "content_copy"} />
+                  <span>{copied ? "Copied" : "Copy"}</span>
+                </button>
               </div>
             </div>
 
@@ -415,19 +418,6 @@ function StandardGuideArticle({
               >
                 <M3eIcon slot="icon" name="open_in_new" />
                 GitHub Release
-              </M3eButton>
-              <M3eButton
-                variant="text"
-                size="small"
-                onClick={() =>
-                  copyToClipboard(
-                    `${article.downloadCard!.sha256}  ${article.downloadCard!.filename}`,
-                    `Copied SHA-256 for ${article.downloadCard!.filename}`,
-                  )
-                }
-              >
-                <M3eIcon slot="icon" name="content_copy" />
-                Copy SHA-256
               </M3eButton>
               <M3eButton
                 variant="text"
@@ -475,7 +465,7 @@ function StandardGuideArticle({
   );
 }
 
-export function GuidesPage({ slug, onOpenGuide, onNavigate, onOpenSearch }: GuidesPageProps) {
+export function GuidesPage({ slug, onOpenGuide, onNavigate }: GuidesPageProps) {
   const [category, setCategory] = useState<CategoryFilter>("All");
 
   const filtered = useMemo(() => {
@@ -521,19 +511,11 @@ export function GuidesPage({ slug, onOpenGuide, onNavigate, onOpenSearch }: Guid
           Back to overview
         </a>
 
-        <div className="page-head-row">
-          <div>
-            <h1 className="wiki-title">Guides &amp; Knowledge Base</h1>
-            <p className="wiki-lead page-head-lead">
-              Practical guides for backing up before flashing, rooting with KernelSU-Next or Magisk,
-              managing dual-channel OTAs, rolling back to HyperOS 3, and capturing logs.
-            </p>
-          </div>
-          <M3eButton variant="tonal" size="small" onClick={onOpenSearch}>
-            <M3eIcon slot="icon" name="search" />
-            Search wiki (Ctrl K)
-          </M3eButton>
-        </div>
+        <h1 className="wiki-title">Guides &amp; Knowledge Base</h1>
+        <p className="wiki-lead page-head-lead">
+          Step-by-step guides for backing up before flashing, rooting with KernelSU-Next or Magisk,
+          managing dual-channel OTAs, rolling back to HyperOS 3, and capturing logs.
+        </p>
 
         <div className="filter-bar" style={{ marginTop: 18 }}>
           <M3eFilterChipSet aria-label="Filter guide categories">
@@ -549,13 +531,14 @@ export function GuidesPage({ slug, onOpenGuide, onNavigate, onOpenSearch }: Guid
           </M3eFilterChipSet>
         </div>
 
-        <div className="guides-grid">
+        {/* Flat editorial article list (zero card-grid bloat) */}
+        <div className="editorial-guide-list">
           {filtered.map((article) => (
             <button
               key={article.slug}
               id={`guide-card-${article.slug}`}
               type="button"
-              className="guide-card"
+              className="editorial-guide-row"
               onClick={() => {
                 if (article.directRoute) {
                   onNavigate(article.directRoute);
@@ -564,23 +547,20 @@ export function GuidesPage({ slug, onOpenGuide, onNavigate, onOpenSearch }: Guid
                 }
               }}
             >
-              <div className="guide-card__top">
-                <span className="choice-icon-badge" aria-hidden="true">
-                  <M3eIcon name={article.icon} />
-                </span>
-                <span className="dl-badge">{article.category}</span>
-              </div>
+              <span className="editorial-guide-row__icon" aria-hidden="true">
+                <M3eIcon name={article.icon} />
+              </span>
 
-              <h2 className="guide-card__title">{article.title}</h2>
-              <p className="guide-card__desc">{article.summary}</p>
-
-              <div className="guide-card__foot">
-                <span className="dl-size">{article.readTime}</span>
-                <span className="edition-card__cta">
-                  Read guide
-                  <M3eIcon name="arrow_forward" />
+              <span className="editorial-guide-row__body">
+                <span className="editorial-guide-row__meta">
+                  <span className="editorial-guide-row__cat">{article.category}</span>
+                  <span className="dl-size">{article.readTime}</span>
                 </span>
-              </div>
+                <strong className="editorial-guide-row__title">{article.title}</strong>
+                <span className="editorial-guide-row__desc">{article.summary}</span>
+              </span>
+
+              <M3eIcon name="chevron_right" className="editorial-guide-row__arrow" />
             </button>
           ))}
         </div>

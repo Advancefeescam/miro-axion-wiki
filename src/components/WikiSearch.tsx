@@ -80,7 +80,7 @@ export function WikiSearch({ open, onClose, onNavigate, onOpenGuide }: WikiSearc
       {
         id: "page-build",
         title: "Build from Source (WSL 2) & FAQ",
-        subtitle: "Sync lineage-23.2, apply 60 patches, 51-check validator, package fastboot zip",
+        subtitle: "Sync lineage-23.2, apply 67 patches, 51-check validator, package fastboot zip",
         category: "Page",
         icon: "terminal",
         searchText: "build source wsl2 patches manifest repo sync ccache fastboot package ota json",

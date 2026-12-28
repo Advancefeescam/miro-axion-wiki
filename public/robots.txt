@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://advancefeescam.github.io/miro-axion-wiki/sitemap.xml

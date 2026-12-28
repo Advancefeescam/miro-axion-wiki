@@ -171,7 +171,7 @@ export function ModulesPage({ onNavigate }: ModulesPageProps) {
                   </code>
                 </div>
                 <p className="layer-plate__desc">
-                  60 ordered patches across 12 repositories on top of AxionOS{" "}
+                  67 ordered patches across 12 repositories on top of AxionOS{" "}
                   <code>lineage-23.2</code> (Android 16 QPR2), checked by a 51-check pre-build
                   validator. Covers Linux <code>6.6.118</code> GKI, <code>vendor_dlkm</code>{" "}
                   depmod, Goodix ultrasonic UDFPS, NXP SN220T NFC, AudioReach volume curves,{" "}
@@ -200,14 +200,14 @@ export function ModulesPage({ onNavigate }: ModulesPageProps) {
             open-source Camera2 app for QR codes and quick shots.
           </p>
 
-          <div className="surface-frame">
+          <div className="status-desktop-table">
             <div
-              className="wiki-table-wrap wiki-table-wrap--flush"
+              className="wiki-table-wrap"
               tabIndex={0}
               role="region"
               aria-label="Camera comparison table"
             >
-              <table className="wiki-table wiki-table--padded">
+              <table className="wiki-table">
                 <caption className="visually-hidden">MiuiCamera vs Aperture comparison</caption>
                 <thead>
                   <tr>
@@ -227,6 +227,22 @@ export function ModulesPage({ onNavigate }: ModulesPageProps) {
                 </tbody>
               </table>
             </div>
+          </div>
+
+          <div className="status-mobile-list">
+            {cameraComparison.map((row) => (
+              <div key={row.aspect} className="status-mobile-row">
+                <div className="status-mobile-row__head">
+                  <span>{row.aspect}</span>
+                </div>
+                <p className="status-mobile-row__detail">
+                  <strong>MiuiCamera:</strong> {row.miuiCamera}
+                </p>
+                <p className="status-mobile-row__detail">
+                  <strong>Aperture:</strong> {row.aperture}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
 

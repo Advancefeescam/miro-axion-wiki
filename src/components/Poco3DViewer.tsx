@@ -443,12 +443,28 @@ export function Poco3DViewer({
   }
 
   return (
-    <div
-      ref={hostRef}
-      id="poco-3d-canvas"
-      className={`poco3d-stage ${status === "ready" ? "poco3d-stage--ready" : ""}`}
-      role="img"
-      aria-label={ariaLabel}
-    />
+    <div className="poco3d-composite">
+      {status !== "ready" && (
+        <div className="poco2d-fallback poco2d-fallback--poster" aria-hidden="true">
+          <div className="poco2d-bezel">
+            <div className="poco2d-cutout" />
+            <img
+              src={SCREEN_SOURCES[fallbackScreen].src}
+              alt=""
+              width={720}
+              height={1600}
+              className="poco2d-screen"
+            />
+          </div>
+        </div>
+      )}
+      <div
+        ref={hostRef}
+        id="poco-3d-canvas"
+        className={`poco3d-stage ${status === "ready" ? "poco3d-stage--ready" : ""}`}
+        role="img"
+        aria-label={ariaLabel}
+      />
+    </div>
   );
 }

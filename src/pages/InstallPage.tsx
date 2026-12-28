@@ -126,6 +126,42 @@ export function InstallPage({
               </button>
             ))}
           </div>
+
+          <section className="install-prereq-strip" aria-label="Before you start">
+            <h2 className="install-prereq-strip__title">Before you start</h2>
+            <div className="install-prereq-grid">
+              <div className="install-prereq-item">
+                <strong>HyperOS 3 baseline required</strong>
+                <p>
+                  Make sure your device runs stock HyperOS 3 (<code>{device.firmwareFullId}</code>)
+                  with an unlocked bootloader before your first clean flash.
+                </p>
+              </div>
+              <div className="install-prereq-item">
+                <strong>Clean flash wipes internal storage</strong>
+                <p>
+                  Back up photos, 2FA vaults, and chats first. See the{" "}
+                  <a
+                    href="#/guides/backup-migration"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate("guides");
+                    }}
+                  >
+                    Backup &amp; Migration Guide
+                  </a>{" "}
+                  for stock HyperOS and rooted NeoBackup flows.
+                </p>
+              </div>
+              <div className="install-prereq-item">
+                <strong>Chromium browser for WebUSB</strong>
+                <p>
+                  Browser flashing streams partitions locally over USB in Chrome, Edge, Helium, or
+                  Chromium. Prefer a terminal? Manual CLI steps are included on the next screen.
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     );
