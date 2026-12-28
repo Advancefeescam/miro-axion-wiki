@@ -142,8 +142,8 @@ export function InstallPage({
   const bootImagesArtifact =
     downloads.find((d) => d.id === "boot-images") ?? downloads[downloads.length - 1];
   const flavorBootImagesUrl = isPrivacy
-    ? "https://drive.google.com/drive/folders/1UkxYcZCuBeTfkE_K_oqq-WGJP77Nz0iM"
-    : "https://drive.google.com/drive/folders/1-PLchsiYrEdISOVM5ufgeX6-1ZweNIRy";
+    ? "https://sourceforge.net/projects/axion-miro/files/privacy/fastboot-images/"
+    : "https://sourceforge.net/projects/axion-miro/files/vanilla/fastboot-images/";
   const otaUrl = isPrivacy ? rom.otaPrivacyUrl : rom.otaVanillaUrl;
 
   const cliSteps = isGapps
@@ -340,26 +340,51 @@ export function InstallPage({
                   </div>
 
                   {isGapps && (
-                    <div className="download-req-row">
-                      <div className="download-req-row__info">
-                        <strong>MindTheGapps (Android 16 ARM64)</strong>
-                        <span className="download-req-row__meta">
-                          <code translate="no">{gapps.recommendedPackage}</code> · Sideloaded
-                          after switching slots in Recovery
-                        </span>
+                    <>
+                      <div className="download-req-row">
+                        <div className="download-req-row__info">
+                          <strong>MindTheGapps (Recommended baseline · Android 16 ARM64)</strong>
+                          <span className="download-req-row__meta">
+                            <code translate="no">{gapps.recommendedPackage}</code> · Minimal,
+                            LineageOS-tested; keeps Pulse Launcher and AxionOS apps intact
+                          </span>
+                        </div>
+                        <M3eButton
+                          id="cli-dl-gapps"
+                          variant="outlined"
+                          size="small"
+                          href={gapps.wikiUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <M3eIcon slot="icon" name="open_in_new" />
+                          MindTheGapps
+                        </M3eButton>
                       </div>
-                      <M3eButton
-                        id="cli-dl-gapps"
-                        variant="outlined"
-                        size="small"
-                        href={gapps.wikiUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <M3eIcon slot="icon" name="open_in_new" />
-                        Download GApps
-                      </M3eButton>
-                    </div>
+
+                      <div className="download-req-row">
+                        <div className="download-req-row__info">
+                          <strong>NikGapps (Alternative · Core / Basic / Omni / Stock / Full)</strong>
+                          <span className="download-req-row__meta">
+                            Want more Google apps out of the box? Pick <strong>NikGapps Full</strong>{" "}
+                            (includes Android Auto, Chrome, Gmail, Maps, Photos). Note: Stock &amp;
+                            Full replace some AOSP/Axion apps (such as the launcher) unless
+                            customized via <code>nikgapps.config</code>.
+                          </span>
+                        </div>
+                        <M3eButton
+                          id="cli-dl-nikgapps"
+                          variant="outlined"
+                          size="small"
+                          href={gapps.nikgappsReleasesUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <M3eIcon slot="icon" name="open_in_new" />
+                          NikGapps A16
+                        </M3eButton>
+                      </div>
+                    </>
                   )}
                 </div>
               </article>

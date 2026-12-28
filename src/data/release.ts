@@ -20,6 +20,7 @@ export interface DownloadArtifact {
   size: string;
   sha256: string;
   url: string | null;
+  mirrorUrl?: string | null;
   otaChannelUrl?: string;
 }
 
@@ -108,6 +109,8 @@ export interface ReleaseConfig {
     recommendedPackage: string;
     filenamePattern: string;
     wikiUrl: string;
+    nikgappsUrl: string;
+    nikgappsReleasesUrl: string;
     alternatives: Array<{
       name: string;
       role: string;
@@ -163,10 +166,10 @@ export const RELEASE_CONFIG: ReleaseConfig = {
     signing: "Private release-keys",
     maintainer: "Advancefeescam",
     securityPatch: "2026-12-01 (BP4A.251205.006)",
-    releaseDate: "2026-12-25",
-    otaHost: "Built-in Updater integration; OTA feeds are currently empty",
-    otaVanillaUrl: "Not active yet. Install updates manually until a signed Vanilla OTA is published.",
-    otaPrivacyUrl: "Not active yet. Install updates manually until a signed Privacy OTA is published.",
+    releaseDate: "2026-12-28",
+    otaHost: "Dual-channel OTA live (glimp.sophty.com metadata + SourceForge mirrors)",
+    otaVanillaUrl: "https://glimp.sophty.com/ota/axion/miro.json",
+    otaPrivacyUrl: "https://glimp.sophty.com/ota/axion/miro-privacy.json",
   },
   device: {
     name: "POCO F7 Ultra",
@@ -244,7 +247,7 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       { label: "Build type", value: "User build, Vanilla (no GApps), private release-keys" },
       { label: "SELinux", value: "Enforcing" },
       { label: "Camera apps", value: "Stock MiuiCamera + LineageOS Aperture (Camera2)" },
-      { label: "Updates", value: "Manual ZIP updates; built-in OTA feeds are not yet populated" },
+      { label: "Updates", value: "Built-in dual-channel OTA via System updates (SourceForge mirrors)" },
       { label: "Maintainer", value: "Advancefeescam" },
     ],
   },
@@ -252,6 +255,8 @@ export const RELEASE_CONFIG: ReleaseConfig = {
     recommendedPackage: "MindTheGapps-16.0.0-arm64",
     filenamePattern: "MindTheGapps-16.0.0-arm64-*.zip",
     wikiUrl: "https://wiki.lineageos.org/gapps/",
+    nikgappsUrl: "https://nikgapps.com/downloads",
+    nikgappsReleasesUrl: "https://sourceforge.net/projects/nikgapps/files/Releases/Android-16/",
     alternatives: [
       {
         name: "F-Droid",
@@ -279,46 +284,50 @@ export const RELEASE_CONFIG: ReleaseConfig = {
     {
       id: "axion-privacy-fastboot",
       flavor: "privacy",
-      label: "AxionOS v2.9 NOESIS (Privacy + MiuiCamera Â· Fastboot Package)",
+      label: "AxionOS v2.9 NOESIS (Privacy + MiuiCamera · Fastboot Package)",
       summary:
         "Complete WebUSB / fastboot package containing android-info.txt, boot and recovery images, super_empty.img, and all dynamic partitions. Use directly with the Web Installer.",
-      filename: "axion-2.9-NOESIS-20261225-UNOFFICIAL-PRIVACY-miro-fastboot.zip",
+      filename: "axion-2.9-NOESIS-20261228-UNOFFICIAL-PRIVACY-miro-fastboot.zip",
       size: "4.31 GB",
-      sha256: "7721f29a8fac2cf480b9716b685f5f2ed5af14091d4c694e748f29a131291107",
-      url: "https://drive.google.com/uc?export=download&id=1bOntqdmnaiOPUhC1QX0H9GDJBifvCnBG",
+      sha256: "197e666a55f16bc02a3e0251bdd2126f79ca0de66ac653ae2a06e453c3db3ad9",
+      url: "https://sourceforge.net/projects/axion-miro/files/privacy/axion-2.9-NOESIS-20261228-UNOFFICIAL-PRIVACY-miro-fastboot.zip/download",
+      mirrorUrl: "https://drive.google.com/uc?export=download&id=1DoXmDsr1vNMSh3Jbc7WmjIPOW1Ax-lBN",
     },
     {
       id: "axion-vanilla-fastboot",
       flavor: "vanilla",
-      label: "AxionOS v2.9 NOESIS (Vanilla + MiuiCamera Â· Fastboot Package)",
+      label: "AxionOS v2.9 NOESIS (Vanilla + MiuiCamera · Fastboot Package)",
       summary:
-        "Complete WebUSB / fastboot package with standard AOSP WebView and network defaults. Use directly with the Web Installer (MindTheGapps can be sideloaded right after).",
-      filename: "axion-2.9-NOESIS-20261225-UNOFFICIAL-VANILLA-miro-fastboot.zip",
-      size: "4.36 GB",
-      sha256: "09b6c1706296dccc97788b66e19bcdec3c569a5a58ed8bf6d4f9a3e6d6ff9011",
-      url: "https://drive.google.com/uc?export=download&id=10Y5lKIK9YJRxXHG7XQ1_FJzuycm1HXTH",
+        "Complete WebUSB / fastboot package with standard AOSP WebView and network defaults. Use directly with the Web Installer (MindTheGapps or NikGapps can be sideloaded right after).",
+      filename: "axion-2.9-NOESIS-20261228-UNOFFICIAL-VANILLA-miro-fastboot.zip",
+      size: "4.35 GB",
+      sha256: "da4d9dede1130eb69e78465c662abea985becebaa15d06f245a2c51f7dc232ae",
+      url: "https://sourceforge.net/projects/axion-miro/files/vanilla/axion-2.9-NOESIS-20261228-UNOFFICIAL-VANILLA-miro-fastboot.zip/download",
+      mirrorUrl: "https://drive.google.com/uc?export=download&id=1Rex1vyFH1EQIUil9b_ZQF4FRIBNM47sx",
     },
     {
       id: "axion-privacy",
       flavor: "privacy",
-      label: "AxionOS v2.9 NOESIS (Privacy + MiuiCamera Â· Recovery OTA ZIP)",
+      label: "AxionOS v2.9 NOESIS (Privacy + MiuiCamera · Recovery OTA ZIP)",
       summary:
-        "Recovery sideload / OTA archive with stock MiuiCamera, Vanadium WebView, GrapheneOS SUPL proxy, Quad9 DNS, and non-Google captive portal and NTP defaults.",
-      filename: "axion-2.9-NOESIS-20261225-UNOFFICIAL-PRIVACY-miro.zip",
+        "Recovery sideload / OTA archive with stock MiuiCamera, Vanadium WebView, GrapheneOS SUPL proxy, Quad9 DNS, non-Google captive portal/NTP, and DSU Loader blocked.",
+      filename: "axion-2.9-NOESIS-20261228-UNOFFICIAL-PRIVACY-miro.zip",
       size: "3.63 GB",
-      sha256: "0f1ef1bb4163bc90cea73d0f33c7715b9488b21e003953be88863d2aadb05abf",
-      url: "https://drive.google.com/uc?export=download&id=1B_BInBv2yESYgja3Izr-IICxWoMNqjK_",
+      sha256: "ae512b5660a0bbb9fa1cc20d42b15703afb2a2f8491d1e7069df99fbb3213159",
+      url: "https://sourceforge.net/projects/axion-miro/files/privacy/axion-2.9-NOESIS-20261228-UNOFFICIAL-PRIVACY-miro.zip/download",
+      mirrorUrl: "https://drive.google.com/uc?export=download&id=1oq_5hTD8la_CaV7KE6ihsJdMs9OHmfDz",
     },
     {
       id: "axion-vanilla",
       flavor: "vanilla",
-      label: "AxionOS v2.9 NOESIS (Vanilla + MiuiCamera Â· Recovery OTA ZIP)",
+      label: "AxionOS v2.9 NOESIS (Vanilla + MiuiCamera · Recovery OTA ZIP)",
       summary:
-        "Recovery sideload / OTA archive with stock MiuiCamera and standard AOSP network and WebView defaults. Ideal base for sideloading MindTheGapps.",
-      filename: "axion-2.9-NOESIS-20261225-UNOFFICIAL-VANILLA-miro.zip",
+        "Recovery sideload / OTA archive with stock MiuiCamera and standard AOSP network and WebView defaults. Ideal base for sideloading MindTheGapps or NikGapps.",
+      filename: "axion-2.9-NOESIS-20261228-UNOFFICIAL-VANILLA-miro.zip",
       size: "3.66 GB",
-      sha256: "e69761b68b4435f9d5c5752d2ea079998319907b72a15cff0831850da5b1d2e5",
-      url: "https://drive.google.com/uc?export=download&id=1wFgL3BDu5apCyge0iEJXuKPbWyCHGlf4",
+      sha256: "bba6d363940c4f515319dba5839153795ad946c4b11e9c5b8cc020c00a0f6cb4",
+      url: "https://sourceforge.net/projects/axion-miro/files/vanilla/axion-2.9-NOESIS-20261228-UNOFFICIAL-VANILLA-miro.zip/download",
+      mirrorUrl: "https://drive.google.com/uc?export=download&id=1pKk8t5slVNb0UlFDaCLGCCflCV64gvnz",
     },
     {
       id: "boot-images",
@@ -328,8 +337,9 @@ export const RELEASE_CONFIG: ReleaseConfig = {
         "Standalone boot.img, init_boot.img, vendor_boot.img, dtbo.img, vbmeta.img, vbmeta_system.img, and recovery.img for manual CLI installation (Privacy and Vanilla folders).",
       filename: "boot.img, init_boot.img, vendor_boot.img, dtbo.img, vbmeta*.img, recovery.img",
       size: "317 MB per flavor",
-      sha256: "Included in SHA256SUMS.txt",
-      url: "https://drive.google.com/drive/folders/17kcV1y_x4wxtAmSvRvf-bQL8eUaQrd65",
+      sha256: "Included in SHA256SUMS",
+      url: "https://sourceforge.net/projects/axion-miro/files/",
+      mirrorUrl: "https://drive.google.com/drive/folders/17kcV1y_x4wxtAmSvRvf-bQL8eUaQrd65",
     },
   ],
   repositories: {
@@ -430,10 +440,10 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       notes: "Aperture and third-party camera apps switch cleanly with MiuiCamera without provider crashes.",
     },
     {
-      subsystem: "Display, 120 Hz & HBM",
+      subsystem: "Display, 60 / 90 / 120 Hz & HBM",
       status: "Verified",
-      implementation: "QTI Composer3, stock miro brightness curves, HBM enabled, FrameMaster ODM libraries.",
-      notes: "120 Hz refresh rate, auto-brightness, and cutout alignment verified.",
+      implementation: "QTI Composer3, stock nits + 14-bit displayconfig mapping, native LineageOS Min/Peak refresh rate controls (60/90/120 Hz), HBM enabled.",
+      notes: "Smooth 60 Hz idle / 120 Hz peak (plus optional 90 Hz), Adaptive Brightness learner, and cutout alignment verified.",
     },
     {
       subsystem: "Audio & Vibration",
@@ -503,6 +513,19 @@ export const RELEASE_CONFIG: ReleaseConfig = {
   ],
   changelog: [
     {
+      version: "AxionOS v2.9 NOESIS (OTA Update)",
+      date: "2026-12-28",
+      summary:
+        "First live SourceForge OTA update: calibrated auto-brightness, native 60/90/120 Hz refresh rate controls, Privacy DSU hardening, and leaner recovery ramdisk.",
+      items: [
+        "Calibrated auto-brightness by removing the legacy 14-bit backlight fallback array so AOSP uses stock nits + 14-bit displayconfig mapping with Adaptive Brightness learning and calmer debounce/hysteresis.",
+        "Replaced the single Smooth Display toggle with native LineageOS Minimum & Peak refresh rate selectors (60 / 90 / 120 Hz), idling at 60 Hz with 120 Hz peak by default.",
+        "Privacy flavor: fixed NetworkStack captive portal RRO (targetName=\"NetworkStackConfig\") and blocked Developer Options DSU Loader from contacting dl.google.com.",
+        "Removed unused THP touch modules and firmware from vendor_ramdisk for a leaner recovery ramdisk (kept in vendor_dlkm and /odm/firmware for Android).",
+        "Switched primary downloads and built-in System updates OTA delivery to SourceForge mirrors, keeping Google Drive as a secondary mirror.",
+      ],
+    },
+    {
       version: "AxionOS v2.9 NOESIS (Initial User Releases)",
       date: "2026-12-25",
       summary:
@@ -547,7 +570,7 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       id: "build-wsl2",
       question: "How do I build from source on Windows 11 with WSL 2?",
       paragraphs: [
-        "The 60 patches across 12 repositories, local manifest, tree validator, and build script are maintained in Advancefeescam/miro-axion-16.",
+        "The 65 patches across 12 repositories, local manifest, tree validator, and build script are maintained in Advancefeescam/miro-axion-16.",
         "Keep the entire source tree inside native Linux ext4 (~/) rather than /mnt/c/. Allocate at least 24 GB RAM and 32 GB swap in .wslconfig along with a 50 GB ccache.",
       ],
       code: {

@@ -3,7 +3,6 @@ import { M3eButton } from "@m3e/react/button";
 import { M3eFilterChip, M3eFilterChipSet } from "@m3e/react/chips";
 import { M3eIcon } from "@m3e/react/icon";
 import { RELEASE_CONFIG, type StatusLevel } from "../data/release";
-import { AxionVersionClone } from "../components/AxionVersionClone";
 import { PrivacyShieldMark, VanillaMark } from "../components/BrandMarks";
 import type { PageRoute } from "../components/TopNav";
 import { copyToClipboard } from "../utils/clipboard";
@@ -18,19 +17,30 @@ interface DownloadsPageProps {
 
 const FLAVOR_FOLDERS: Record<
   ReleaseTab,
-  { folderUrl: string; imagesUrl: string; label: string; note: string }
+  {
+    sfFolderUrl: string;
+    sfImagesUrl: string;
+    gdriveFolderUrl: string;
+    gdriveImagesUrl: string;
+    label: string;
+    note: string;
+  }
 > = {
   privacy: {
-    folderUrl: "https://drive.google.com/drive/folders/169vQPc3eOqH-LZ-Z9oShlKu5DUTU9APn",
-    imagesUrl: "https://drive.google.com/drive/folders/1UkxYcZCuBeTfkE_K_oqq-WGJP77Nz0iM",
+    sfFolderUrl: "https://sourceforge.net/projects/axion-miro/files/privacy/",
+    sfImagesUrl: "https://sourceforge.net/projects/axion-miro/files/privacy/fastboot-images/",
+    gdriveFolderUrl: "https://drive.google.com/drive/folders/1yO0LvNrAh811jxrTZv_DBt4CImH-UW5N",
+    gdriveImagesUrl: "https://drive.google.com/drive/folders/1urCIMlBXE33NQi_Du8ffpTdyTGConiVY",
     label: "Privacy + MiuiCamera",
-    note: "Vanadium WebView, GrapheneOS SUPL, Quad9 DNS, and non-Google captive portal and NTP endpoints. Do not flash GApps on this build.",
+    note: "Vanadium WebView, GrapheneOS SUPL, Quad9 DNS, non-Google captive portal/NTP, and DSU Loader blocked. Do not flash GApps on this build.",
   },
   vanilla: {
-    folderUrl: "https://drive.google.com/drive/folders/1EsAFYSY5pBWFP0r6cJf4uMGsDb2KMyW2",
-    imagesUrl: "https://drive.google.com/drive/folders/1-PLchsiYrEdISOVM5ufgeX6-1ZweNIRy",
+    sfFolderUrl: "https://sourceforge.net/projects/axion-miro/files/vanilla/",
+    sfImagesUrl: "https://sourceforge.net/projects/axion-miro/files/vanilla/fastboot-images/",
+    gdriveFolderUrl: "https://drive.google.com/drive/folders/1d4R_eF7tFXRV1aOq9PVgDDYCkZyGjcfT",
+    gdriveImagesUrl: "https://drive.google.com/drive/folders/1ULLWJ2NSUA3J5eVnFEpQ1DjP0lZ7RhdD",
     label: "Vanilla + MiuiCamera",
-    note: "Clean AOSP networking and WebView with stock proprietary MiuiCamera. No Google apps are preinstalled; MindTheGapps can be sideloaded separately. This build is not fully FOSS because MiuiCamera is proprietary.",
+    note: "Clean AOSP networking and WebView with stock proprietary MiuiCamera. No Google apps are preinstalled; sideload MindTheGapps or NikGapps separately if needed.",
   },
 };
 
@@ -48,12 +58,14 @@ function statusClassFor(status: StatusLevel): string {
 export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
   const [flavorTab, setFlavorTab] = useState<ReleaseTab>("privacy");
   const [filter, setFilter] = useState<StatusFilter>("All");
-  const { rom, gapps, downloads, hardwareMatrix, knownQuirks, changelog } = RELEASE_CONFIG;
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const { rom, device, gapps, downloads, hardwareMatrix, knownQuirks, changelog } = RELEASE_CONFIG;
 
   const fastbootArtifact =
     downloads.find((d) => d.id === `axion-${flavorTab}-fastboot`) ?? downloads[0];
   const otaArtifact = downloads.find((d) => d.id === `axion-${flavorTab}`) ?? downloads[2];
   const flavorMeta = FLAVOR_FOLDERS[flavorTab];
+  const latestRelease = changelog[0];
 
   const statusCounts = useMemo(() => {
     const counts: Record<StatusFilter, number> = {
@@ -90,76 +102,153 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
           Back to overview
         </a>
 
-        <div className="downloads-hero-split">
-          <div className="downloads-hero-split__main">
-            <h1 className="wiki-title">Downloads &amp; Current Version</h1>
-            <p className="wiki-lead page-head-lead">
-              Signed <code>user</code> builds for POCO F7 Ultra (<code>miro</code>) · {rom.name} ·{" "}
-              Released {rom.releaseDate}
-            </p>
+        <div className="downloads-header">
+          <h1 className="wiki-title">Downloads &amp; Current Version</h1>
+          <p className="wiki-lead page-head-lead">
+            Signed <code>user</code> builds for POCO F7 Ultra (<code>miro</code>) · {rom.name} ·{" "}
+            SourceForge primary &amp; Google Drive mirrors
+          </p>
 
-            <div className="downloads-hero-actions">
-              <M3eButton
-                id="downloads-open-webusb"
-                variant="filled"
-                size="small"
-                onClick={() => onNavigate("install")}
-              >
-                <M3eIcon slot="icon" name="usb" />
-                Install in browser
-              </M3eButton>
-              <M3eButton
-                id="downloads-open-backup"
-                variant="outlined"
-                size="small"
-                onClick={() =>
-                  onOpenGuide ? onOpenGuide("backup-migration") : onNavigate("guides")
-                }
-              >
-                <M3eIcon slot="icon" name="settings_backup_restore" />
-                Backup guide
-              </M3eButton>
+          <div className="downloads-hero-actions">
+            <M3eButton
+              id="downloads-open-webusb"
+              variant="filled"
+              size="small"
+              onClick={() => onNavigate("install")}
+            >
+              <M3eIcon slot="icon" name="usb" />
+              Install in browser
+            </M3eButton>
+            <M3eButton
+              id="downloads-open-backup"
+              variant="outlined"
+              size="small"
+              onClick={() =>
+                onOpenGuide ? onOpenGuide("backup-migration") : onNavigate("guides")
+              }
+            >
+              <M3eIcon slot="icon" name="settings_backup_restore" />
+              Backup guide
+            </M3eButton>
+            <M3eButton
+              id="downloads-open-sf"
+              variant="text"
+              size="small"
+              href="https://sourceforge.net/projects/axion-miro/files/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <M3eIcon slot="icon" name="open_in_new" />
+              All releases on SourceForge
+            </M3eButton>
+          </div>
+        </div>
+
+        {/* Clean inline release-status & latest-update indicator matching site aesthetic */}
+        <section className="release-status-card" aria-label="Current release status">
+          <div className="release-status-card__top">
+            <div className="release-status-card__title-group">
+              <span className="release-live-pill">
+                <span className="release-live-pill__dot" aria-hidden="true" />
+                OTA Live · {rom.releaseDate}
+              </span>
+              <span className="release-status-card__build">
+                {rom.name} · {rom.androidVersion}
+              </span>
             </div>
 
-            {/* Flavor selector tabs */}
-            <div className="install-mode-tabs" role="tablist" aria-label="Build flavor">
-              <button
-                id="dl-tab-privacy"
-                type="button"
-                role="tab"
-                aria-selected={flavorTab === "privacy"}
-                className="install-mode-tab"
-                onClick={() => setFlavorTab("privacy")}
-              >
-                <PrivacyShieldMark />
-                <span>Privacy + MiuiCamera</span>
-              </button>
-              <button
-                id="dl-tab-vanilla"
-                type="button"
-                role="tab"
-                aria-selected={flavorTab === "vanilla"}
-                className="install-mode-tab"
-                onClick={() => setFlavorTab("vanilla")}
-              >
-                <VanillaMark />
-                <span>Vanilla + MiuiCamera</span>
-              </button>
-            </div>
-
-            <p className="dl-flavor-note">{flavorMeta.note}</p>
+            <button
+              id="release-whatsnew-toggle"
+              type="button"
+              className="release-whatsnew-btn"
+              aria-expanded={whatsNewOpen}
+              onClick={() => setWhatsNewOpen((open) => !open)}
+            >
+              <M3eIcon name="article" />
+              <span>What&apos;s new in {rom.releaseDate}</span>
+              <M3eIcon
+                name="keyboard_arrow_down"
+                className={`release-whatsnew-btn__chev ${whatsNewOpen ? "is-open" : ""}`}
+              />
+            </button>
           </div>
 
-          <aside className="downloads-hero-split__phone" aria-label="Current version preview">
-            <AxionVersionClone
-              onOpenChangelog={() => {
-                document
-                  .getElementById("changelog-heading")
-                  ?.scrollIntoView({ behavior: "smooth" });
-              }}
-            />
-          </aside>
+          <div className="release-status-card__grid">
+            <div className="release-stat">
+              <span className="release-stat__label">Security patch</span>
+              <strong className="release-stat__val">{rom.securityPatch}</strong>
+            </div>
+            <div className="release-stat">
+              <span className="release-stat__label">Kernel &amp; SELinux</span>
+              <strong className="release-stat__val">
+                {device.kernel} · {device.selinux}
+              </strong>
+            </div>
+            <div className="release-stat">
+              <span className="release-stat__label">Base firmware</span>
+              <strong className="release-stat__val">
+                <code>{device.firmwareFullId}</code>
+              </strong>
+            </div>
+            <div className="release-stat">
+              <span className="release-stat__label">Built-in OTA</span>
+              <strong className="release-stat__val">
+                Settings &gt; System &gt; System updates
+              </strong>
+            </div>
+          </div>
+
+          {whatsNewOpen && latestRelease && (
+            <div className="release-status-card__notes">
+              <p className="release-status-card__summary">{latestRelease.summary}</p>
+              <ul className="wiki-list release-status-card__list">
+                {latestRelease.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="release-status-card__jump"
+                onClick={() =>
+                  document
+                    .getElementById("changelog-heading")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
+              >
+                View full release history
+                <M3eIcon name="keyboard_arrow_down" />
+              </button>
+            </div>
+          )}
+        </section>
+
+        {/* Flavor selector tabs */}
+        <div className="install-mode-tabs" role="tablist" aria-label="Build flavor">
+          <button
+            id="dl-tab-privacy"
+            type="button"
+            role="tab"
+            aria-selected={flavorTab === "privacy"}
+            className="install-mode-tab"
+            onClick={() => setFlavorTab("privacy")}
+          >
+            <PrivacyShieldMark />
+            <span>Privacy + MiuiCamera</span>
+          </button>
+          <button
+            id="dl-tab-vanilla"
+            type="button"
+            role="tab"
+            aria-selected={flavorTab === "vanilla"}
+            className="install-mode-tab"
+            onClick={() => setFlavorTab("vanilla")}
+          >
+            <VanillaMark />
+            <span>Vanilla + MiuiCamera</span>
+          </button>
         </div>
+
+        <p className="dl-flavor-note">{flavorMeta.note}</p>
 
         {/* 2-column primary download grid for selected flavor */}
         <div className="dl-primary-grid">
@@ -199,7 +288,20 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                   rel="noopener noreferrer"
                 >
                   <M3eIcon slot="icon" name="download" />
-                  Download Fastboot ZIP
+                  SourceForge
+                </M3eButton>
+              )}
+              {fastbootArtifact.mirrorUrl && (
+                <M3eButton
+                  id={`dl-${fastbootArtifact.id}-mirror`}
+                  variant="outlined"
+                  size="small"
+                  href={fastbootArtifact.mirrorUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <M3eIcon slot="icon" name="open_in_new" />
+                  Google Drive
                 </M3eButton>
               )}
               <M3eButton
@@ -213,7 +315,7 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                 }
               >
                 <M3eIcon slot="icon" name="content_copy" />
-                Copy SHA-256
+                SHA-256
               </M3eButton>
             </div>
           </article>
@@ -227,8 +329,10 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
               </div>
               <h2 className="dl-card__title">OTA Sideload ZIP</h2>
               <p className="dl-card__desc">
-                Standard Virtual A/B package for manual <code>adb sideload</code> in Axion
-                Recovery. The built-in updater integration is present, but the public feed is currently empty. Install updates manually until a signed OTA entry is published.
+                Virtual A/B package for manual <code>adb sideload</code> in Axion Recovery. Already
+                running AxionOS v2.9? Install updates directly from{" "}
+                <strong>Settings &gt; System &gt; System updates</strong> (delivered from
+                SourceForge mirrors).
               </p>
             </div>
 
@@ -254,7 +358,20 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                   rel="noopener noreferrer"
                 >
                   <M3eIcon slot="icon" name="download" />
-                  Download OTA ZIP
+                  SourceForge
+                </M3eButton>
+              )}
+              {otaArtifact.mirrorUrl && (
+                <M3eButton
+                  id={`dl-${otaArtifact.id}-mirror`}
+                  variant="outlined"
+                  size="small"
+                  href={otaArtifact.mirrorUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <M3eIcon slot="icon" name="open_in_new" />
+                  Google Drive
                 </M3eButton>
               )}
               <M3eButton
@@ -268,7 +385,7 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
                 }
               >
                 <M3eIcon slot="icon" name="content_copy" />
-                Copy SHA-256
+                SHA-256
               </M3eButton>
             </div>
           </article>
@@ -279,7 +396,7 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
           <div className="download-req-row">
             <div className="download-req-row__info">
               <strong>
-                {flavorMeta.label} · Standalone Fastboot Images &amp; <code>SHA256SUMS.txt</code>
+                {flavorMeta.label} · Standalone Fastboot Images &amp; <code>SHA256SUMS</code>
               </strong>
               <span className="download-req-row__meta">
                 <code>boot.img</code>, <code>init_boot.img</code>, <code>vendor_boot.img</code>,{" "}
@@ -290,46 +407,70 @@ export function DownloadsPage({ onNavigate, onOpenGuide }: DownloadsPageProps) {
               <M3eButton
                 variant="outlined"
                 size="small"
-                href={flavorMeta.imagesUrl}
+                href={flavorMeta.sfImagesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <M3eIcon slot="icon" name="folder_open" />
-                fastboot-images
+                SourceForge images
               </M3eButton>
               <M3eButton
                 variant="text"
                 size="small"
-                href={flavorMeta.folderUrl}
+                href={flavorMeta.gdriveImagesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <M3eIcon slot="icon" name="open_in_new" />
-                Full folder
+                Drive mirror
               </M3eButton>
             </div>
           </div>
 
           {flavorTab === "vanilla" && (
-            <div className="download-req-row">
-              <div className="download-req-row__info">
-                <strong>Optional Google Apps · {gapps.recommendedPackage}</strong>
-                <span className="download-req-row__meta">
-                  Sideload in Recovery after switching slots for Play Store, RCS, and banking apps.
-                  Preserved across OTAs via <code>addon.d</code>.
-                </span>
+            <>
+              <div className="download-req-row">
+                <div className="download-req-row__info">
+                  <strong>Optional Google Apps · {gapps.recommendedPackage} (Recommended baseline)</strong>
+                  <span className="download-req-row__meta">
+                    LineageOS-tested minimal GApps for Play Store, RCS, and banking apps without
+                    replacing Pulse Launcher. Preserved across OTAs via <code>addon.d</code>.
+                  </span>
+                </div>
+                <M3eButton
+                  variant="outlined"
+                  size="small"
+                  href={gapps.wikiUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <M3eIcon slot="icon" name="open_in_new" />
+                  MindTheGapps
+                </M3eButton>
               </div>
-              <M3eButton
-                variant="outlined"
-                size="small"
-                href={gapps.wikiUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <M3eIcon slot="icon" name="open_in_new" />
-                LineageOS GApps Wiki
-              </M3eButton>
-            </div>
+
+              <div className="download-req-row">
+                <div className="download-req-row__info">
+                  <strong>Optional Google Apps · NikGapps Android 16 (Core / Basic / Omni / Stock / Full)</strong>
+                  <span className="download-req-row__meta">
+                    Want more Google apps preinstalled than MindTheGapps? Pick{" "}
+                    <strong>NikGapps Full</strong> for the complete Google suite including Android
+                    Auto as a system app (note: Stock &amp; Full replace some AOSP/Axion apps such
+                    as the launcher unless customized via <code>nikgapps.config</code>).
+                  </span>
+                </div>
+                <M3eButton
+                  variant="outlined"
+                  size="small"
+                  href={gapps.nikgappsReleasesUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <M3eIcon slot="icon" name="open_in_new" />
+                  NikGapps A16
+                </M3eButton>
+              </div>
+            </>
           )}
         </div>
 

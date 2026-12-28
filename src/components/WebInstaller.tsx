@@ -1253,10 +1253,10 @@ export function WebInstaller({ flavor, onSwitchToManual, onOpenRootGuide }: WebI
           <div className="download-req-list">
             <div className="download-req-row">
               <div className="download-req-row__info">
-                <strong>MindTheGapps (Android 16 ARM64)</strong>
+                <strong>MindTheGapps (Recommended baseline · Android 16 ARM64)</strong>
                 <span className="download-req-row__meta">
-                  <code translate="no">{gapps.recommendedPackage}</code> · Required for Play Store
-                  and banking apps
+                  <code translate="no">{gapps.recommendedPackage}</code> · Minimal Play Store &amp;
+                  RCS without replacing Pulse Launcher
                 </span>
               </div>
               <M3eButton
@@ -1268,7 +1268,29 @@ export function WebInstaller({ flavor, onSwitchToManual, onOpenRootGuide }: WebI
                 rel="noopener noreferrer"
               >
                 <M3eIcon slot="icon" name="open_in_new" />
-                Download GApps
+                MindTheGapps
+              </M3eButton>
+            </div>
+
+            <div className="download-req-row">
+              <div className="download-req-row__info">
+                <strong>NikGapps (Optional · Core / Basic / Omni / Stock / Full)</strong>
+                <span className="download-req-row__meta">
+                  Want the full Google suite including Android Auto? Use{" "}
+                  <strong>NikGapps Full</strong> (note: Stock/Full replaces some AOSP/Axion apps
+                  such as the launcher unless tuned with <code>nikgapps.config</code>).
+                </span>
+              </div>
+              <M3eButton
+                id="webusb-step4-dl-nikgapps"
+                variant="outlined"
+                size="small"
+                href={gapps.nikgappsReleasesUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <M3eIcon slot="icon" name="open_in_new" />
+                NikGapps A16
               </M3eButton>
             </div>
           </div>

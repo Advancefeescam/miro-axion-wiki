@@ -57,9 +57,9 @@ const STEPS = [
 ];
 
 const PRIVACY_IMAGES_URL =
-  "https://drive.google.com/drive/folders/1UkxYcZCuBeTfkE_K_oqq-WGJP77Nz0iM";
+  "https://sourceforge.net/projects/axion-miro/files/privacy/fastboot-images/";
 const VANILLA_IMAGES_URL =
-  "https://drive.google.com/drive/folders/1-PLchsiYrEdISOVM5ufgeX6-1ZweNIRy";
+  "https://sourceforge.net/projects/axion-miro/files/vanilla/fastboot-images/";
 
 export function RootPage({ onNavigate }: RootPageProps) {
   const [method, setMethod] = useState<RootMethod | null>(null);
