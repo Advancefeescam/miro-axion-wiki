@@ -8,6 +8,18 @@ import {
   type Entry,
 } from "@zip.js/zip.js";
 
+import {
+  CHUNK_DONT_CARE,
+  CHUNK_RAW,
+  SPARSE_BLOCK_SIZE,
+  SPARSE_CHUNK_HEADER_SIZE,
+  SPARSE_HEADER_SIZE,
+  SPARSE_MAGIC,
+  StreamingSparseResparser,
+  isSparseMagic,
+  parseSparseHeader,
+} from "./sparseResparser";
+
 // Keep zip.js strictly single-threaded without blob: Web Workers so strict CSP (script-src 'self') always holds.
 configureZipJs({ useWebWorkers: false });
 
@@ -245,14 +257,7 @@ export interface FlashProgressEvent {
   message: string;
 }
 
-// Android Sparse Image v1.0 constants (matches AOSP libsparse)
-const SPARSE_MAGIC = 0xed26ff3a;
-const SPARSE_HEADER_SIZE = 28;
-const SPARSE_CHUNK_HEADER_SIZE = 12;
-const SPARSE_BLOCK_SIZE = 4096;
-const CHUNK_RAW = 0xcac1;
-const CHUNK_SKIP = 0xcac3;
-// Keep raw-to-sparse streaming chunks under 128 MiB so browser RAM stays modest even for 3.5 GB raw EROFS images
+// Keep streaming sparse slices under 128 MiB so browser RAM stays modest even for 3.5 GB images
 const STREAM_SLICE_CAP = 128 * 1024 * 1024;
 
 export function isWebUsbSupported(): boolean {
@@ -438,11 +443,11 @@ function buildSparseSlice(
 
   const chunks: Array<{ type: number; blocks: number; payloadLen: number; data?: Uint8Array }> = [];
   if (startBlock > 0) {
-    chunks.push({ type: CHUNK_SKIP, blocks: startBlock, payloadLen: 0 });
+    chunks.push({ type: CHUNK_DONT_CARE, blocks: startBlock, payloadLen: 0 });
   }
   chunks.push({ type: CHUNK_RAW, blocks: rawBlocks, payloadLen: paddedLen, data: sliceBytes });
   if (endBlocks > 0) {
-    chunks.push({ type: CHUNK_SKIP, blocks: endBlocks, payloadLen: 0 });
+    chunks.push({ type: CHUNK_DONT_CARE, blocks: endBlocks, payloadLen: 0 });
   }
 
   const totalSize =
@@ -583,9 +588,10 @@ export function formatWebUsbError(error: unknown): string {
 }
 
 /**
- * Streams a large raw partition image directly from a zip.js Entry into Fastboot
- * in 128 MiB sparse slices without ever buffering the full multi-GB image in RAM.
- * Avoids Chromium's ~2 GB single-Blob allocation limit on 3.4 GB odm.img files.
+ * Streams a large raw OR pre-sparsed partition image directly from a zip.js Entry into Fastboot
+ * in <= 128 MiB sparse slices without ever buffering the full multi-GB image in RAM.
+ * Avoids Chromium's ~2 GB single-Blob allocation limit and matches PC fastboot resparsing
+ * for pre-sparsed ext4 images (system.img, system_ext.img, product.img) as well as raw images.
  */
 async function streamZipEntryToFastboot(
   device: FastbootDevice,
@@ -604,15 +610,7 @@ async function streamZipEntryToFastboot(
     const slot = (await device.getVariable("current-slot")) ?? "a";
     targetPart = `${item.partition}_${slot}`;
   }
-
-  const totalBlocks = Math.ceil(item.sizeBytes / SPARSE_BLOCK_SIZE);
-  const totalBytes = totalBlocks * SPARSE_BLOCK_SIZE;
-
-  if ((await device.getVariable(`is-logical:${targetPart}`)) === "yes") {
-    onLog(`Resizing logical partition ${targetPart} to ${formatBytes(totalBytes)}`);
-    await device.runCommand(`resize-logical-partition:${targetPart}:0`);
-    await device.runCommand(`resize-logical-partition:${targetPart}:${totalBytes}`);
-  }
+  const isLogical = (await device.getVariable(`is-logical:${targetPart}`)) === "yes";
 
   const safePayloadCap = Math.min(maxDownloadSize, STREAM_SLICE_CAP);
   const maxRawChunkBytes =
@@ -620,66 +618,140 @@ async function streamZipEntryToFastboot(
       (safePayloadCap - SPARSE_HEADER_SIZE - SPARSE_CHUNK_HEADER_SIZE * 3) / SPARSE_BLOCK_SIZE,
     ) * SPARSE_BLOCK_SIZE;
 
-  const totalSlices = Math.ceil(item.sizeBytes / maxRawChunkBytes);
-  onLog(
-    `Streaming ${targetPart} (${formatBytes(item.sizeBytes)}) directly from ZIP in ${totalSlices} sparse chunks`,
-  );
+  const resizeLogicalIfNeeded = async (logicalBytes: number) => {
+    if (!isLogical) return;
+    onLog(`Resizing logical partition ${targetPart} to ${formatBytes(logicalBytes)}`);
+    await device.runCommand(`resize-logical-partition:${targetPart}:0`);
+    await device.runCommand(`resize-logical-partition:${targetPart}:${logicalBytes}`);
+  };
 
-  // Single reusable 128 MiB staging buffer keeps peak browser RAM flat even for 3.5+ GB odm.img
-  const staging = new Uint8Array(maxRawChunkBytes);
-  let stagedLen = 0;
-  let bytesFlushed = 0;
-  let sliceIdx = 0;
-  let checkedMagic = false;
+  // Peek the first 28 bytes before deciding RAW vs SPARSE (logical size comes from sparse header when pre-sparsed)
+  const headBuf = new Uint8Array(SPARSE_HEADER_SIZE);
+  let headLen = 0;
+  let mode: "detecting" | "raw" | "sparse" = "detecting";
 
-  const flushStaging = async () => {
-    if (stagedLen === 0) return;
+  // Raw-mode state (allocated lazily only for RAW images)
+  let rawStaging: Uint8Array | null = null;
+  let rawStagedLen = 0;
+  let rawBytesFlushed = 0;
+  let rawSliceIdx = 0;
+  let rawTotalBlocks = 0;
+  let rawTotalSlices = 0;
 
-    if (!checkedMagic && stagedLen >= 4) {
-      checkedMagic = true;
-      const magic = new DataView(staging.buffer, staging.byteOffset, 4).getUint32(0, true);
-      if (magic === SPARSE_MAGIC) {
-        throw new Error(
-          `${item.filename} is pre-sparsed and larger than ${formatBytes(STREAM_SLICE_CAP)}, which is not expected for raw miro fastboot packages.`,
-        );
-      }
-    }
+  // Sparse-mode state (allocated lazily only for SPARSE images)
+  let sparseResparser: StreamingSparseResparser | null = null;
+  let sparsePrevProgress = 0;
 
-    const startBlock = bytesFlushed / SPARSE_BLOCK_SIZE;
-    const sliceView = staging.subarray(0, stagedLen);
-    const sparseSlice = buildSparseSlice(sliceView, totalBlocks, startBlock);
+  const flushRawStaging = async () => {
+    if (!rawStaging || rawStagedLen === 0) return;
 
-    const baseOffset = bytesFlushed;
-    const sliceLen = stagedLen;
+    const startBlock = rawBytesFlushed / SPARSE_BLOCK_SIZE;
+    const sliceView = rawStaging.subarray(0, rawStagedLen);
+    const sparseSlice = buildSparseSlice(sliceView, rawTotalBlocks, startBlock);
+
+    const baseOffset = rawBytesFlushed;
+    const sliceLen = rawStagedLen;
     await device.upload(targetPart, sparseSlice, (chunkProgress) => {
       onProgress(Math.min(1, (baseOffset + chunkProgress * sliceLen) / item.sizeBytes));
     });
     await device.runCommand(`flash:${targetPart}`);
 
-    bytesFlushed += stagedLen;
-    stagedLen = 0;
-    sliceIdx++;
-    onProgress(Math.min(1, bytesFlushed / item.sizeBytes));
-    onLog(`  [${targetPart}] chunk ${sliceIdx}/${totalSlices} written`);
+    rawBytesFlushed += rawStagedLen;
+    rawStagedLen = 0;
+    rawSliceIdx++;
+    onProgress(Math.min(1, rawBytesFlushed / item.sizeBytes));
+    onLog(`  [${targetPart}] chunk ${rawSliceIdx}/${rawTotalSlices} written`);
+  };
+
+  const writeRawBytes = async (data: Uint8Array) => {
+    let offset = 0;
+    while (offset < data.byteLength) {
+      const space = maxRawChunkBytes - rawStagedLen;
+      const take = Math.min(space, data.byteLength - offset);
+      rawStaging!.set(data.subarray(offset, offset + take), rawStagedLen);
+      rawStagedLen += take;
+      offset += take;
+
+      if (rawStagedLen === maxRawChunkBytes) {
+        await flushRawStaging();
+      }
+    }
+  };
+
+  const initMode = async () => {
+    if (headLen >= SPARSE_HEADER_SIZE && isSparseMagic(headBuf)) {
+      mode = "sparse";
+      const header = parseSparseHeader(headBuf);
+      await resizeLogicalIfNeeded(header.rawSizeBytes);
+      onLog(
+        `Streaming sparse ${targetPart} (${formatBytes(item.sizeBytes)} sparse -> ${formatBytes(header.rawSizeBytes)} logical) in <=${formatBytes(safePayloadCap)} chunks`,
+      );
+      sparseResparser = new StreamingSparseResparser(
+        header,
+        safePayloadCap,
+        async (sparseBuf, info) => {
+          const targetFraction = Math.min(1, info.outBlockCursor / info.totalBlocks);
+          const baseFraction = sparsePrevProgress;
+          const span = Math.max(0, targetFraction - baseFraction);
+          await device.upload(targetPart, sparseBuf, (chunkProgress) => {
+            onProgress(Math.min(1, baseFraction + chunkProgress * span));
+          });
+          await device.runCommand(`flash:${targetPart}`);
+          sparsePrevProgress = targetFraction;
+          onProgress(targetFraction);
+          onLog(
+            `  [${targetPart}] sparse chunk #${info.sliceIndex} (${formatBytes(info.payloadBytes)}) written`,
+          );
+        },
+      );
+    } else {
+      mode = "raw";
+      rawTotalBlocks = Math.ceil(item.sizeBytes / SPARSE_BLOCK_SIZE);
+      const rawTotalBytes = rawTotalBlocks * SPARSE_BLOCK_SIZE;
+      rawTotalSlices = Math.ceil(item.sizeBytes / maxRawChunkBytes);
+      await resizeLogicalIfNeeded(rawTotalBytes);
+      onLog(
+        `Streaming raw ${targetPart} (${formatBytes(item.sizeBytes)}) directly from ZIP in ${rawTotalSlices} sparse chunks`,
+      );
+      rawStaging = new Uint8Array(maxRawChunkBytes);
+      if (headLen > 0) {
+        await writeRawBytes(headBuf.subarray(0, headLen));
+      }
+    }
   };
 
   const writable = new WritableStream<Uint8Array>({
     async write(chunk) {
       let offset = 0;
-      while (offset < chunk.byteLength) {
-        const space = maxRawChunkBytes - stagedLen;
-        const take = Math.min(space, chunk.byteLength - offset);
-        staging.set(chunk.subarray(offset, offset + take), stagedLen);
-        stagedLen += take;
+      if (mode === "detecting") {
+        const take = Math.min(SPARSE_HEADER_SIZE - headLen, chunk.byteLength);
+        headBuf.set(chunk.subarray(0, take), headLen);
+        headLen += take;
         offset += take;
+        if (headLen < SPARSE_HEADER_SIZE) return;
+        await initMode();
+      }
 
-        if (stagedLen === maxRawChunkBytes) {
-          await flushStaging();
-        }
+      if (offset >= chunk.byteLength) return;
+      const tail = offset === 0 ? chunk : chunk.subarray(offset);
+
+      if (mode === "sparse") {
+        await sparseResparser!.push(tail);
+      } else {
+        await writeRawBytes(tail);
       }
     },
     async close() {
-      await flushStaging();
+      if (mode === "detecting") {
+        await initMode();
+      }
+      if (mode === "sparse") {
+        const totalEmitted = await sparseResparser!.finish();
+        onProgress(1);
+        onLog(`  [${targetPart}] completed (${totalEmitted} sparse upload${totalEmitted === 1 ? "" : "s"})`);
+      } else {
+        await flushRawStaging();
+      }
     },
   });
 
@@ -1034,8 +1106,8 @@ export class MiroFastbootSession {
         );
       }
 
-      if (item.sizeBytes > STREAM_SLICE_CAP) {
-        // Stream directly from ZIP -> 128 MiB sparse slices -> USB (zero multi-GB Blob RAM)
+      if (item.sizeBytes > Math.min(maxDl, STREAM_SLICE_CAP)) {
+        // Stream directly from ZIP -> <=128 MiB sparse slices -> USB (supports both raw and pre-sparsed images)
         await streamZipEntryToFastboot(
           this.device,
           item,
