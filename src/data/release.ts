@@ -166,7 +166,7 @@ export const RELEASE_CONFIG: ReleaseConfig = {
     signing: "Private release-keys",
     maintainer: "Advancefeescam",
     securityPatch: "2026-12-01 (BP4A.251205.006)",
-    releaseDate: "2027-01-02",
+    releaseDate: "2027-01-02 (r2)",
     otaHost: "Dual-channel OTA live (glimp.sophty.com metadata + SourceForge mirrors)",
     otaVanillaUrl: "https://glimp.sophty.com/ota/axion/miro.json",
     otaPrivacyUrl: "https://glimp.sophty.com/ota/axion/miro-privacy.json",
@@ -287,11 +287,11 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       label: "AxionOS v2.9 NOESIS (Privacy + MiuiCamera · Fastboot Package)",
       summary:
         "Complete WebUSB / fastboot package containing android-info.txt, boot and recovery images, super_empty.img, and all dynamic partitions. Use directly with the Web Installer.",
-      filename: "axion-2.9-NOESIS-20270102-UNOFFICIAL-PRIVACY-miro-fastboot.zip",
+      filename: "axion-2.9-NOESIS-20270102-r2-UNOFFICIAL-PRIVACY-miro-fastboot.zip",
       size: "4.34 GB",
-      sha256: "f19708b40f4ed36e69ede350daec52fffc7b614bbb43cad7f9c1d6b88a1ae9e7",
-      url: "https://sourceforge.net/projects/axion-miro/files/privacy/axion-2.9-NOESIS-20270102-UNOFFICIAL-PRIVACY-miro-fastboot.zip/download",
-      mirrorUrl: "https://drive.google.com/uc?export=download&id=1Rr5lAHr4KIk88AFCgQyTvWtONwsnVXbI",
+      sha256: "48e601c6464caa01ef444e65308aab690110d26d6392c182c82c578ec518c689",
+      url: "https://sourceforge.net/projects/axion-miro/files/privacy/axion-2.9-NOESIS-20270102-r2-UNOFFICIAL-PRIVACY-miro-fastboot.zip/download",
+      mirrorUrl: "https://drive.google.com/uc?export=download&id=1wXW2ekGNDm0iMZXZp_SlwY88GGqRcTfV",
     },
     {
       id: "axion-vanilla-fastboot",
@@ -299,11 +299,11 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       label: "AxionOS v2.9 NOESIS (Vanilla + MiuiCamera · Fastboot Package)",
       summary:
         "Complete WebUSB / fastboot package with standard AOSP WebView and network defaults. Use directly with the Web Installer (MindTheGapps or NikGapps can be sideloaded right after).",
-      filename: "axion-2.9-NOESIS-20270102-UNOFFICIAL-VANILLA-miro-fastboot.zip",
+      filename: "axion-2.9-NOESIS-20270102-r2-UNOFFICIAL-VANILLA-miro-fastboot.zip",
       size: "4.39 GB",
-      sha256: "718ecbe1802a2cb339790ec55c5b1ec62a08f82c2fe69a2eef1011d761bd5841",
-      url: "https://sourceforge.net/projects/axion-miro/files/vanilla/axion-2.9-NOESIS-20270102-UNOFFICIAL-VANILLA-miro-fastboot.zip/download",
-      mirrorUrl: "https://drive.google.com/uc?export=download&id=1XvOZTfG_pPMua3lS5RbzoT_9E9DVQrPS",
+      sha256: "baf28001844930f6df165b818ad03dd01c22dcaa47c399b5272da6be3ca53e70",
+      url: "https://sourceforge.net/projects/axion-miro/files/vanilla/axion-2.9-NOESIS-20270102-r2-UNOFFICIAL-VANILLA-miro-fastboot.zip/download",
+      mirrorUrl: "https://drive.google.com/uc?export=download&id=1bu9xKQBptpkjODIzdhRhfX7OnEci9kfM",
     },
     {
       id: "axion-privacy",
@@ -311,11 +311,11 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       label: "AxionOS v2.9 NOESIS (Privacy + MiuiCamera · Recovery OTA ZIP)",
       summary:
         "Recovery sideload / OTA archive with stock MiuiCamera, Dolby Atmos (M3E), PowerShare, 240 Hz HTPR, Vanadium WebView, GrapheneOS SUPL proxy, Quad9 DNS, and DSU Loader blocked.",
-      filename: "axion-2.9-NOESIS-20270102-UNOFFICIAL-PRIVACY-miro.zip",
+      filename: "axion-2.9-NOESIS-20270102-r2-UNOFFICIAL-PRIVACY-miro.zip",
       size: "3.65 GB",
-      sha256: "dee648dd63188826c1536b7483029b356d2029184fecf8208bdbd439975aa889",
-      url: "https://sourceforge.net/projects/axion-miro/files/privacy/axion-2.9-NOESIS-20270102-UNOFFICIAL-PRIVACY-miro.zip/download",
-      mirrorUrl: "https://drive.google.com/uc?export=download&id=1_DxI7Ce6plQDJNcc4Okxnl1732uXgoWn",
+      sha256: "f0d087285c6c149f0d36af42f96731b9fa06742366e3b69d6e998ca02898e7e5",
+      url: "https://sourceforge.net/projects/axion-miro/files/privacy/axion-2.9-NOESIS-20270102-r2-UNOFFICIAL-PRIVACY-miro.zip/download",
+      mirrorUrl: "https://drive.google.com/uc?export=download&id=1UfwEqm1Nda7BPMGwbsvL2-Mqjhymeo5j",
     },
     {
       id: "axion-vanilla",
@@ -323,11 +323,11 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       label: "AxionOS v2.9 NOESIS (Vanilla + MiuiCamera · Recovery OTA ZIP)",
       summary:
         "Recovery sideload / OTA archive with stock MiuiCamera, Dolby Atmos (M3E), PowerShare, 240 Hz HTPR, and standard AOSP network and WebView defaults. Ideal base for MindTheGapps or NikGapps.",
-      filename: "axion-2.9-NOESIS-20270102-UNOFFICIAL-VANILLA-miro.zip",
+      filename: "axion-2.9-NOESIS-20270102-r2-UNOFFICIAL-VANILLA-miro.zip",
       size: "3.68 GB",
-      sha256: "61f6bda2303e0e545bd86aa524befaa20800b264114d336425b0484115811f1e",
-      url: "https://sourceforge.net/projects/axion-miro/files/vanilla/axion-2.9-NOESIS-20270102-UNOFFICIAL-VANILLA-miro.zip/download",
-      mirrorUrl: "https://drive.google.com/uc?export=download&id=1tPwsg0esZLiCLibtrJj8X-C3uSfg05XU",
+      sha256: "0618718e36221d0408eac4118865e05090c26971ff561638ae5f25896877cd39",
+      url: "https://sourceforge.net/projects/axion-miro/files/vanilla/axion-2.9-NOESIS-20270102-r2-UNOFFICIAL-VANILLA-miro.zip/download",
+      mirrorUrl: "https://drive.google.com/uc?export=download&id=1c5HcB4X1igqHWZATrarful9Yvq0WGld5",
     },
     {
       id: "boot-images",
@@ -442,13 +442,13 @@ export const RELEASE_CONFIG: ReleaseConfig = {
     {
       subsystem: "Display, 60 / 90 / 120 Hz, HBM & 240 Hz Touch",
       status: "Verified",
-      implementation: "QTI Composer3, stock nits + 14-bit displayconfig mapping, native Min/Peak refresh rate (60/90/120 Hz), HBM, and native IHighTouchPollingRate AIDL HAL (FocalTech FT3683 / ITouchFeature).",
+      implementation: "QTI Composer3, stock o11u 14-bit displayconfig & tapered HDR curve, native QDCM color profiles (Original Color PRO / Vivid / Saturated / sRGB / DCI-P3), OLED burn-in protection, native Min/Peak refresh rate (60/90/120 Hz), HBM, and native IHighTouchPollingRate AIDL HAL (FocalTech FT3683 / ITouchFeature).",
       notes: "Smooth 60 Hz idle / 120 Hz peak (plus optional 90 Hz), Adaptive Brightness learner, and native 240 Hz High Touch Polling Rate toggle in Display Settings.",
     },
     {
       subsystem: "Dolby Atmos (M3E), Audio & Vibration",
       status: "Verified",
-      implementation: "AudioReach with V6 shim, stock DAX 3.12 blobs + modular LunarisDolby M3E frontend (Dynamic/Movie/Music/Voice/Custom), QTI AIDL Vibrator, and 3-level Vibration & Haptics intensity sliders.",
+      implementation: "AudioReach with V6 shim, stock DAX 3.12 blobs + modular AxionDolby (org.axion.dolby) M3E frontend (Dynamic/Movie/Music/Voice/Custom) with privacy-hardened on-demand AutoEQ, 25 media volume steps, QTI AIDL Vibrator, and 3-level Vibration & Haptics intensity sliders.",
       notes: "Stereo speakers, Dolby Atmos in Sound Settings & QS tile, hardware volume steps, Bluetooth audio, and per-category haptic intensity sliders.",
     },
     {
@@ -512,6 +512,19 @@ export const RELEASE_CONFIG: ReleaseConfig = {
     },
   ],
   changelog: [
+    {
+      version: "AxionOS v2.9 NOESIS (OTA Update r2)",
+      date: "2027-01-02 (r2)",
+      summary:
+        "Fixes Ultra HDR / preview brightness dimming with stock o11u display calibration, adds native stock QDCM color profiles, enables OLED burn-in protection, switches Dolby to privacy-hardened AxionDolby (org.axion.dolby), and raises media volume to 25 steps.",
+      items: [
+        "Aligned display_id_*.xml with stock o11u 129-point panel calibration knee points (2-3200 nits), raised transitionPoint (~600 nits), added a tapered sdrHdrRatioMap, and set minimumHdrPercentOfScreen=0.2 to fix Ultra HDR / Facebook / MiuiCamera preview dimming.",
+        "Exposed stock calibrated QDCM color profiles natively in Settings > Display > Colors (Original Color PRO, Vivid, Saturated, sRGB, DCI-P3), defaulting to Original Color PRO with full Night Light support.",
+        "Enabled native Android OLED Burn-in Protection in FrameworksResMiro.",
+        "Renamed the modular Dolby Atmos frontend to AxionDolby (org.axion.dolby), removed Credits UI / GitHub avatar requests, and locked on-demand AutoEQ strictly to HTTPS-only raw.githubusercontent.com with zero background traffic.",
+        "Increased media volume steps from 15 to 25 (ro.config.media_vol_steps=25).",
+      ],
+    },
     {
       version: "AxionOS v2.9 NOESIS (OTA Update)",
       date: "2027-01-02",
@@ -595,7 +608,7 @@ export const RELEASE_CONFIG: ReleaseConfig = {
       id: "build-wsl2",
       question: "How do I build from source on Windows 11 with WSL 2?",
       paragraphs: [
-        "The 78 patches across 13 repositories, local manifest, tree validator, and build script are maintained in Advancefeescam/miro-axion-16.",
+        "The 83 patches across 13 repositories, local manifest, tree validator, and build script are maintained in Advancefeescam/miro-axion-16.",
         "Keep the entire source tree inside native Linux ext4 (~/) rather than /mnt/c/. Allocate at least 24 GB RAM and 32 GB swap in .wslconfig along with a 50 GB ccache.",
       ],
       code: {
